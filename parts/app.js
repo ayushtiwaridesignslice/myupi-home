@@ -86,7 +86,8 @@ render(); maybeHint();
 
 /* warm every image so switching never flashes */
 addEventListener('load',()=>setTimeout(()=>ASSETS.forEach(u=>{const i=new Image();i.src=u}),300));
-if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator && location.protocol==='https:') { navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update());
+  let had=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(had) location.reload(); had=true; }); }
 
 /* ---------- motion ported from v49 ---------- */
 const CALM=matchMedia('(prefers-reduced-motion: reduce)');
