@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>MyUPI Home</title>
 <meta name="description" content="Playable MyUPI Home mock-up inside five host apps: slice, Paytm, PhonePe, Navi and BHIM, in light and dark, with and without cards.">
-<meta name="theme-color" content="#FFF3FD">
+<meta name="theme-color" content="#FAF3F8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -222,6 +222,10 @@ img{display:block;-webkit-user-drag:none}
   .xc.ap.go .tile.dl{animation:deal33 1s cubic-bezier(.32,.72,0,1) both}
 }
 
+/* slice tint matched to the other hosts in OKLCH: same lightness + chroma as their average, slice hue kept
+   light #FFF3FD (L .976 C .018) -> #FAF3F8 (L .971 C .010) · dark #11000E (L .122 C .055) -> #130611 (L .150 C .033) */
+.h-slice{--tl:#FAF3F8;--td:#130611}
+
 </style>
 </head>
 <body>
@@ -307,7 +311,7 @@ function phone(h,m,v){
 }
 
 /* ---------- playable app ---------- */
-const TINT={slice:['#FFF3FD','#11000E'],paytm:['#F1F8FC','#00101A'],navi:['#F6F3F8','#0D0612'],phonepe:['#F6F2FA','#0D0618'],bhim:['#FCF5EE','#140A03']};
+const TINT={slice:['#FAF3F8','#130611'],paytm:['#F1F8FC','#00101A'],navi:['#F6F3F8','#0D0612'],phonepe:['#F6F2FA','#0D0618'],bhim:['#FCF5EE','#140A03']};
 const CTA={slice:['#D30AD7','#D30AD7'],paytm:['#00B9F1','#00B9F1'],navi:['#7A2E9E','#C08AD8'],phonepe:['#5F259F','#A77BE0'],bhim:['#F47920','#F47920']};
 const OK={h:HOSTS.map(x=>x.k),v:['v1','v2'],m:['light','dark']};
 const KEY='myupi-home-state';

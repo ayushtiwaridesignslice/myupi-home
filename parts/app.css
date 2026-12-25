@@ -80,3 +80,7 @@ img{display:block;-webkit-user-drag:none}
 @media (prefers-reduced-motion:no-preference){
   .xc.ap.go .tile.dl{animation:deal33 1s cubic-bezier(.32,.72,0,1) both}
 }
+
+/* slice tint matched to the other hosts in OKLCH: same lightness + chroma as their average, slice hue kept
+   light #FFF3FD (L .976 C .018) -> #FAF3F8 (L .971 C .010) · dark #11000E (L .122 C .055) -> #130611 (L .150 C .033) */
+.h-slice{--tl:#FAF3F8;--td:#130611}
