@@ -1,0 +1,88 @@
+/* ---------- playable app ---------- */
+const TINT={slice:['#FFF3FD','#11000E'],paytm:['#F1F8FC','#00101A'],navi:['#F6F3F8','#0D0612'],phonepe:['#F6F2FA','#0D0618'],bhim:['#FCF5EE','#140A03']};
+const CTA={slice:['#D30AD7','#D30AD7'],paytm:['#00B9F1','#00B9F1'],navi:['#7A2E9E','#C08AD8'],phonepe:['#5F259F','#A77BE0'],bhim:['#F47920','#F47920']};
+const OK={h:HOSTS.map(x=>x.k),v:['v1','v2'],m:['light','dark']};
+const KEY='myupi-home-state';
+const root=document.documentElement;
+const stage=document.getElementById('stage');
+const sheet=document.getElementById('sheet');
+const themeMeta=document.querySelector('meta[name=theme-color]');
+
+function valid(s){return s&&OK.h.includes(s.h)&&OK.v.includes(s.v)&&OK.m.includes(s.m)}
+function readState(){
+  const [h,v,m]=location.hash.slice(1).split('/'); if(valid({h,v,m})) return {h,v,m};
+  try{const s=JSON.parse(localStorage.getItem(KEY)); if(valid(s)) return s;}catch(e){}
+  return {h:'slice',v:'v1',m:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'};
+}
+let st=readState();
+const isMob=()=>root.clientWidth<600;
+
+function lum(hex){const c=[1,3,5].map(i=>parseInt(hex.substr(i,2),16)/255).map(x=>x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function paint(){
+  const d=st.m==='dark', mob=isMob();
+  root.classList.toggle('mob',mob); root.classList.toggle('desk',!mob);
+  root.style.setProperty('--z',mob?root.clientWidth/360:1);
+  const tint=TINT[st.h][d?1:0];
+  root.style.setProperty('--page',mob?tint:(d?'#1B1D20':'#E9EBEE'));
+  root.style.setProperty('--capc',d?'#fff':'#16181C');
+  root.style.setProperty('--pbg',d?'#090b0c':'#fff');
+  root.style.colorScheme=d?'dark':'light';
+  themeMeta.setAttribute('content',mob?tint:(d?'#1B1D20':'#E9EBEE'));
+  const cta=CTA[st.h][d?1:0];
+  sheet.style.setProperty('--dbg',cta); sheet.style.setProperty('--dfg',lum(cta)>.35?'#000000e6':'#fff');
+}
+function render(){
+  stage.querySelector('.ph')?.remove(); stage.querySelector('.foot')?.remove();
+  stage.insertAdjacentHTML('beforeend',phone(st.h,st.m,st.v)+'<div class="foot"></div>');
+  const lk=stage.querySelector('.ph .lock');
+  lk.setAttribute('role','button'); lk.tabIndex=0;
+  lk.setAttribute('aria-label',`${HOSTS.find(x=>x.k===st.h).n} · MyUPI. Switch app, layout or theme`);
+  lk.setAttribute('aria-haspopup','dialog');
+  paint(); syncSheet();
+  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+  history.replaceState(null,'',`#${st.h}/${st.v}/${st.m}`);
+}
+
+/* sheet */
+function syncSheet(){
+  sheet.classList.toggle('dk',st.m==='dark');
+  sheet.querySelector('.hosts').innerHTML=HOSTS.map(x=>`<button class="hc" data-k="h" data-v="${x.k}" aria-pressed="${x.k===st.h}" aria-label="${x.n}"><span class="lock">${logo(x.k,st.m)}</span></button>`).join('');
+  sheet.querySelectorAll('.seg2 button').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.v));
+}
+let lastFocus=null;
+function openSheet(){ lastFocus=document.activeElement; root.classList.add('open'); sheet.setAttribute('aria-hidden','false'); hideHint(true);
+  setTimeout(()=>sheet.querySelector('[aria-pressed=true]')?.focus({preventScroll:true}),60); }
+function closeSheet(){ root.classList.remove('open'); sheet.setAttribute('aria-hidden','true'); sheet.style.transform=''; lastFocus?.focus?.({preventScroll:true}); }
+sheet.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.classList.contains('done')) return closeSheet();
+  const k=b.dataset.k; if(!k||st[k]===b.dataset.v) return;
+  st={...st,[k]:b.dataset.v}; render();
+  sheet.querySelector(`[data-k="${k}"][data-v="${b.dataset.v}"]`)?.focus({preventScroll:true});
+});
+document.getElementById('scrim').addEventListener('click',closeSheet);
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&root.classList.contains('open')) closeSheet(); });
+stage.addEventListener('click',e=>{ if(e.target.closest('.ph .lock')) openSheet(); });
+stage.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.closest('.ph .lock')){e.preventDefault();openSheet();} });
+
+/* drag the sheet down to close */
+let y0=null,dy=0,t0=0;
+sheet.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; y0=e.clientY; dy=0; t0=performance.now(); sheet.classList.add('drag'); sheet.setPointerCapture(e.pointerId); });
+sheet.addEventListener('pointermove',e=>{ if(y0===null) return; dy=Math.max(0,e.clientY-y0); sheet.style.transform=`translateY(${dy}px)`; });
+const endDrag=()=>{ if(y0===null) return; sheet.classList.remove('drag'); const v=dy/Math.max(1,performance.now()-t0);
+  y0=null; if(dy>sheet.offsetHeight*.3||v>.6) closeSheet(); else sheet.style.transform=''; };
+sheet.addEventListener('pointerup',endDrag); sheet.addEventListener('pointercancel',endDrag);
+
+/* one-time hint on phones */
+const hint=document.getElementById('hint'); let hintT;
+function hideHint(seen){ hint.classList.remove('on'); clearTimeout(hintT); if(seen) try{localStorage.setItem(KEY+'-hint','1')}catch(e){} }
+function maybeHint(){ let seen=false; try{seen=!!localStorage.getItem(KEY+'-hint')}catch(e){}
+  if(seen) return; setTimeout(()=>{hint.classList.add('on'); hintT=setTimeout(()=>hideHint(true),5000)},900); }
+
+addEventListener('resize',paint);
+addEventListener('hashchange',()=>{const s=readState(); if(JSON.stringify(s)!==JSON.stringify(st)){st=s;render();}});
+render(); maybeHint();
+
+/* warm every image so switching never flashes */
+addEventListener('load',()=>setTimeout(()=>ASSETS.forEach(u=>{const i=new Image();i.src=u}),300));
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');
