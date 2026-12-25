@@ -13,7 +13,9 @@ img{display:block;-webkit-user-drag:none}
 .ph .srch{cursor:text}
 
 /* phone: edge to edge, real status bar replaces the mock one */
-.mob #stage{padding-top:max(0px,calc(env(safe-area-inset-top) - 44px * var(--z,1)))}
+/* the phone's own status bar replaces the 44px mock one: pull the frame up and pad only by the real safe area */
+.mob #stage{padding-top:env(safe-area-inset-top);background:var(--stint)}
+.mob .ph{margin-top:-44px}
 .mob .ph{border-radius:0;box-shadow:none}
 .mob .sb .tm,.mob .sb .st{visibility:hidden}
 .foot{display:none}

@@ -23,7 +23,8 @@ function paint(){
   root.classList.toggle('mob',mob); root.classList.toggle('desk',!mob);
   root.style.setProperty('--z',mob?root.clientWidth/360:1);
   const tint=TINT[st.h][d?1:0];
-  root.style.setProperty('--page',mob?tint:(d?'#1B1D20':'#E9EBEE'));
+  root.style.setProperty('--page',mob?(d?'#090b0c':'#fff'):(d?'#1B1D20':'#E9EBEE'));
+  root.style.setProperty('--stint',tint);
   root.style.setProperty('--capc',d?'#fff':'#16181C');
   root.style.setProperty('--pbg',d?'#090b0c':'#fff');
   root.style.colorScheme=d?'dark':'light';

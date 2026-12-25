@@ -154,7 +154,9 @@ img{display:block;-webkit-user-drag:none}
 .ph .srch{cursor:text}
 
 /* phone: edge to edge, real status bar replaces the mock one */
-.mob #stage{padding-top:max(0px,calc(env(safe-area-inset-top) - 44px * var(--z,1)))}
+/* the phone's own status bar replaces the 44px mock one: pull the frame up and pad only by the real safe area */
+.mob #stage{padding-top:env(safe-area-inset-top);background:var(--stint)}
+.mob .ph{margin-top:-44px}
 .mob .ph{border-radius:0;box-shadow:none}
 .mob .sb .tm,.mob .sb .st{visibility:hidden}
 .foot{display:none}
@@ -310,7 +312,8 @@ function paint(){
   root.classList.toggle('mob',mob); root.classList.toggle('desk',!mob);
   root.style.setProperty('--z',mob?root.clientWidth/360:1);
   const tint=TINT[st.h][d?1:0];
-  root.style.setProperty('--page',mob?tint:(d?'#1B1D20':'#E9EBEE'));
+  root.style.setProperty('--page',mob?(d?'#090b0c':'#fff'):(d?'#1B1D20':'#E9EBEE'));
+  root.style.setProperty('--stint',tint);
   root.style.setProperty('--capc',d?'#fff':'#16181C');
   root.style.setProperty('--pbg',d?'#090b0c':'#fff');
   root.style.colorScheme=d?'dark':'light';
