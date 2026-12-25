@@ -60,7 +60,7 @@ const ASSETS={json.dumps(assets)};
 open(os.path.join(D, 'index.html'), 'w', encoding='utf-8').write(html)
 
 shell = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png']
-ver = hashlib.sha1((html + ''.join(assets)).encode()).hexdigest()[:10]
+ver = hashlib.sha1((html + ''.join(assets) + open(os.path.join(D, 'manifest.webmanifest'), encoding='utf-8').read()).encode()).hexdigest()[:10]
 sw = f'''const V='myupi-home-{ver}';
 const PRE={json.dumps(shell + assets)};
 self.addEventListener('install',e=>{{e.waitUntil(caches.open(V).then(c=>c.addAll(PRE)));self.skipWaiting();}});
