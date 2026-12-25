@@ -106,26 +106,28 @@ function spendsLegend(){
     setTimeout(()=>cur.classList.remove('off'),500);
   },2600)},1200);
 }
-/* Autopay: logos rise as a stack from below the card, then fan out to their tilted spots; tap to replay */
-function deal(card,delay){
-  if(CALM.matches) return;
-  const tiles=[...card.querySelectorAll('.tile')]; if(!tiles.length) return;
+/* Autopay: exact v49 stack-then-fan (CSS keyframes deal33); load delays .45/.5/.55/.6s, tap replays with i*.05s */
+function prepDeal(card){
+  const tiles=[...card.querySelectorAll('.tile')];
   const cx=t=>t.offsetLeft+t.offsetWidth/2, mid=tiles.reduce((s,t)=>s+cx(t),0)/tiles.length;
   tiles.forEach((t,i)=>{
-    const rot=(t.style.transform.match(/-?[\d.]+deg/)||['0deg'])[0], dx=mid-cx(t);
-    t.getAnimations().forEach(a=>a.cancel());
-    t.animate([
-      {transform:`translate(${dx}px,64px) rotate(0deg)`},
-      {transform:`translate(${dx}px,0) rotate(0deg)`,offset:.42},
-      {transform:`translate(0,0) rotate(${rot})`}
-    ],{duration:1000,easing:'cubic-bezier(.32,.72,0,1)',delay:(delay+i*.05)*1000,fill:'backwards'});
+    const rot=(t.style.transform.match(/-?[\d.]+deg/)||['0deg'])[0];
+    t.style.setProperty('--x',(mid-cx(t)).toFixed(1)+'px'); t.style.setProperty('--y','0px'); t.style.setProperty('--r',rot);
+    t.style.zIndex=i+1; t.style.transform=''; t.classList.add('dl');
   });
+  return tiles;
+}
+function deal(card,load){
+  const tiles=[...card.querySelectorAll('.tile.dl')];
+  card.classList.remove('go'); tiles.forEach(t=>{t.style.animation='none'}); void card.offsetWidth;
+  tiles.forEach((t,i)=>{t.style.animation=''; t.style.animationDelay=(load?.45+i*.05:i*.05)+'s'});
+  card.classList.add('go');
 }
 function motion(){
   spendsLegend();
   const ap=stage.querySelector('.ph .xc[aria-label^="Autopay"]'); if(!ap) return;
-  ap.classList.add('ap'); deal(ap,.45);
-  ap.addEventListener('click',()=>deal(ap,0));
+  ap.classList.add('ap'); prepDeal(ap); if(!CALM.matches) deal(ap,true);
+  ap.addEventListener('click',()=>{ if(!CALM.matches) deal(ap,false); });
 }
 const _render=render; render=function(){ _render(); motion(); };
 motion();
