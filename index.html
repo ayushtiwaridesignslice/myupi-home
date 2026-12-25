@@ -203,6 +203,14 @@ img{display:block;-webkit-user-drag:none}
 .hint.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.sheet,.scrim,.hint{transition-duration:.01s}}
 
+/* ---------- motion ported from v49: rotating spends legend (v31) + autopay stack-then-fan (v33/v34) ---------- */
+.bar .k.rot{display:block;position:relative;width:132px;height:16px;overflow:hidden}
+.k.rot>.ri{position:absolute;inset:0;display:flex;gap:6px;align-items:center;white-space:nowrap;opacity:0;transform:translateY(100%);
+  transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .4s cubic-bezier(.32,.72,0,1)}
+.k.rot>.ri.on{opacity:1;transform:none}
+.k.rot>.ri.off{opacity:0;transform:translateY(-100%)}
+.xc.ap{cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -376,6 +384,48 @@ render(); maybeHint();
 /* warm every image so switching never flashes */
 addEventListener('load',()=>setTimeout(()=>ASSETS.forEach(u=>{const i=new Image();i.src=u}),300));
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');
+
+/* ---------- motion ported from v49 ---------- */
+const CALM=matchMedia('(prefers-reduced-motion: reduce)');
+/* Spends: legend line under the bar rotates through the categories (first line = Figma's 46% Shopping) */
+const SPC=[['Shopping',46,'#257de0'],['Entertainment',10,'#f47230'],['Investments',6,'#00b894'],['Travel',1,'#f2a600'],['Others',37,'#c9cdd4']];
+let rotT=null,rotI=null;
+function spendsLegend(){
+  clearTimeout(rotT); clearInterval(rotI);
+  const k=stage.querySelector('.ph .bar .k'); if(!k) return;
+  k.classList.add('rot'); k.setAttribute('aria-hidden','true');
+  k.innerHTML=SPC.map((c,i)=>`<div class="ri${i?'':' on'}"><i style="background:${c[2]}"></i><b>${c[1]}%</b><span>${c[0]}</span></div>`).join('');
+  if(CALM.matches) return;
+  const items=[...k.children]; let i=0;
+  rotT=setTimeout(()=>{ rotI=setInterval(()=>{
+    const cur=items[i]; i=(i+1)%items.length; const nx=items[i];
+    cur.classList.remove('on'); cur.classList.add('off'); nx.classList.remove('off'); nx.classList.add('on');
+    setTimeout(()=>cur.classList.remove('off'),500);
+  },2600)},1200);
+}
+/* Autopay: logos rise as a stack from below the card, then fan out to their tilted spots; tap to replay */
+function deal(card,delay){
+  if(CALM.matches) return;
+  const tiles=[...card.querySelectorAll('.tile')]; if(!tiles.length) return;
+  const cx=t=>t.offsetLeft+t.offsetWidth/2, mid=tiles.reduce((s,t)=>s+cx(t),0)/tiles.length;
+  tiles.forEach((t,i)=>{
+    const rot=(t.style.transform.match(/-?[\d.]+deg/)||['0deg'])[0], dx=mid-cx(t);
+    t.getAnimations().forEach(a=>a.cancel());
+    t.animate([
+      {transform:`translate(${dx}px,64px) rotate(0deg)`},
+      {transform:`translate(${dx}px,0) rotate(0deg)`,offset:.42},
+      {transform:`translate(0,0) rotate(${rot})`}
+    ],{duration:1000,easing:'cubic-bezier(.32,.72,0,1)',delay:(delay+i*.05)*1000,fill:'backwards'});
+  });
+}
+function motion(){
+  spendsLegend();
+  const ap=stage.querySelector('.ph .xc[aria-label^="Autopay"]'); if(!ap) return;
+  ap.classList.add('ap'); deal(ap,.45);
+  ap.addEventListener('click',()=>deal(ap,0));
+}
+const _render=render; render=function(){ _render(); motion(); };
+motion();
 
 </script>
 </body>
