@@ -80,3 +80,6 @@ img{display:block;-webkit-user-drag:none}
 @media (prefers-reduced-motion:no-preference){
   .xc.ap.go .tile.dl{animation:deal33 1s cubic-bezier(.32,.72,0,1) both}
 }
+
+/* only change vs the restored version: the fade layer is as tall as the fade, so dark mode (fade ends at 265px) is no longer cut off at 220px */
+.grad{height:max(220px,var(--g1))}
