@@ -83,3 +83,12 @@ img{display:block;-webkit-user-drag:none}
 
 /* only change vs the restored version: the fade layer is as tall as the fade, so dark mode (fade ends at 265px) is no longer cut off at 220px */
 .grad{height:max(220px,var(--g1))}
+
+/* gesture-bar area: a fixed strip in the theme's page colour (white / #090b0c). iOS samples fixed elements at the
+   screen edge to colour the home-indicator area, so this wins over the slice/Paytm tint and the hidden sheet. */
+.gbar{display:none}
+.mob .gbar{display:block;position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom);background:var(--pbg);z-index:14;pointer-events:none}
+.sheet:not(.shown){display:none}
+
+/* slice tint matched to the other hosts (same OKLCH lightness + chroma as their average, slice hue kept) */
+.h-slice{--tl:#FAF3F8;--td:#130611}

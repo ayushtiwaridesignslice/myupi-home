@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>MyUPI Home</title>
 <meta name="description" content="Playable MyUPI Home mock-up inside five host apps: slice, Paytm, PhonePe, Navi and BHIM, in light and dark, with and without cards.">
-<meta name="theme-color" content="#FFF3FD">
+<meta name="theme-color" content="#FAF3F8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -225,6 +225,15 @@ img{display:block;-webkit-user-drag:none}
 /* only change vs the restored version: the fade layer is as tall as the fade, so dark mode (fade ends at 265px) is no longer cut off at 220px */
 .grad{height:max(220px,var(--g1))}
 
+/* gesture-bar area: a fixed strip in the theme's page colour (white / #090b0c). iOS samples fixed elements at the
+   screen edge to colour the home-indicator area, so this wins over the slice/Paytm tint and the hidden sheet. */
+.gbar{display:none}
+.mob .gbar{display:block;position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom);background:var(--pbg);z-index:14;pointer-events:none}
+.sheet:not(.shown){display:none}
+
+/* slice tint matched to the other hosts (same OKLCH lightness + chroma as their average, slice hue kept) */
+.h-slice{--tl:#FAF3F8;--td:#130611}
+
 </style>
 </head>
 <body>
@@ -310,7 +319,7 @@ function phone(h,m,v){
 }
 
 /* ---------- playable app ---------- */
-const TINT={slice:['#FFF3FD','#11000E'],paytm:['#F1F8FC','#00101A'],navi:['#F6F3F8','#0D0612'],phonepe:['#F6F2FA','#0D0618'],bhim:['#FCF5EE','#140A03']};
+const TINT={slice:['#FAF3F8','#130611'],paytm:['#F1F8FC','#00101A'],navi:['#F6F3F8','#0D0612'],phonepe:['#F6F2FA','#0D0618'],bhim:['#FCF5EE','#140A03']};
 const CTA={slice:['#D30AD7','#D30AD7'],paytm:['#00B9F1','#00B9F1'],navi:['#7A2E9E','#C08AD8'],phonepe:['#5F259F','#A77BE0'],bhim:['#F47920','#F47920']};
 const OK={h:HOSTS.map(x=>x.k),v:['v1','v2'],m:['light','dark']};
 const KEY='myupi-home-state';
@@ -326,6 +335,7 @@ function readState(){
   return {h:'slice',v:'v1',m:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'};
 }
 let st=readState();
+if(!document.querySelector('.gbar')) document.body.insertAdjacentHTML('beforeend','<div class="gbar" aria-hidden="true"></div>');
 const isMob=()=>root.clientWidth<600;
 
 function lum(hex){const c=[1,3,5].map(i=>parseInt(hex.substr(i,2),16)/255).map(x=>x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]}
@@ -362,9 +372,9 @@ function syncSheet(){
   sheet.querySelectorAll('.seg2 button').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.v));
 }
 let lastFocus=null;
-function openSheet(){ lastFocus=document.activeElement; root.classList.add('open'); sheet.setAttribute('aria-hidden','false'); hideHint(true);
+function openSheet(){ lastFocus=document.activeElement; clearTimeout(sheet._t); sheet.classList.add('shown'); void sheet.offsetWidth; root.classList.add('open'); sheet.setAttribute('aria-hidden','false'); hideHint(true);
   setTimeout(()=>sheet.querySelector('[aria-pressed=true]')?.focus({preventScroll:true}),60); }
-function closeSheet(){ root.classList.remove('open'); sheet.setAttribute('aria-hidden','true'); sheet.style.transform=''; lastFocus?.focus?.({preventScroll:true}); }
+function closeSheet(){ root.classList.remove('open'); clearTimeout(sheet._t); sheet._t=setTimeout(()=>sheet.classList.remove('shown'),420); sheet.setAttribute('aria-hidden','true'); sheet.style.transform=''; lastFocus?.focus?.({preventScroll:true}); }
 sheet.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   if(b.classList.contains('done')) return closeSheet();

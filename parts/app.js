@@ -1,5 +1,5 @@
 /* ---------- playable app ---------- */
-const TINT={slice:['#FFF3FD','#11000E'],paytm:['#F1F8FC','#00101A'],navi:['#F6F3F8','#0D0612'],phonepe:['#F6F2FA','#0D0618'],bhim:['#FCF5EE','#140A03']};
+const TINT={slice:['#FAF3F8','#130611'],paytm:['#F1F8FC','#00101A'],navi:['#F6F3F8','#0D0612'],phonepe:['#F6F2FA','#0D0618'],bhim:['#FCF5EE','#140A03']};
 const CTA={slice:['#D30AD7','#D30AD7'],paytm:['#00B9F1','#00B9F1'],navi:['#7A2E9E','#C08AD8'],phonepe:['#5F259F','#A77BE0'],bhim:['#F47920','#F47920']};
 const OK={h:HOSTS.map(x=>x.k),v:['v1','v2'],m:['light','dark']};
 const KEY='myupi-home-state';
@@ -15,6 +15,7 @@ function readState(){
   return {h:'slice',v:'v1',m:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'};
 }
 let st=readState();
+if(!document.querySelector('.gbar')) document.body.insertAdjacentHTML('beforeend','<div class="gbar" aria-hidden="true"></div>');
 const isMob=()=>root.clientWidth<600;
 
 function lum(hex){const c=[1,3,5].map(i=>parseInt(hex.substr(i,2),16)/255).map(x=>x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]}
@@ -51,9 +52,9 @@ function syncSheet(){
   sheet.querySelectorAll('.seg2 button').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.v));
 }
 let lastFocus=null;
-function openSheet(){ lastFocus=document.activeElement; root.classList.add('open'); sheet.setAttribute('aria-hidden','false'); hideHint(true);
+function openSheet(){ lastFocus=document.activeElement; clearTimeout(sheet._t); sheet.classList.add('shown'); void sheet.offsetWidth; root.classList.add('open'); sheet.setAttribute('aria-hidden','false'); hideHint(true);
   setTimeout(()=>sheet.querySelector('[aria-pressed=true]')?.focus({preventScroll:true}),60); }
-function closeSheet(){ root.classList.remove('open'); sheet.setAttribute('aria-hidden','true'); sheet.style.transform=''; lastFocus?.focus?.({preventScroll:true}); }
+function closeSheet(){ root.classList.remove('open'); clearTimeout(sheet._t); sheet._t=setTimeout(()=>sheet.classList.remove('shown'),420); sheet.setAttribute('aria-hidden','true'); sheet.style.transform=''; lastFocus?.focus?.({preventScroll:true}); }
 sheet.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   if(b.classList.contains('done')) return closeSheet();
