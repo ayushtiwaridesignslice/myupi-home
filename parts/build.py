@@ -15,7 +15,7 @@ html = f'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>MyUPI Home</title>
 <meta name="description" content="Playable MyUPI Home mock-up inside five host apps: slice, Paytm, PhonePe, Navi and BHIM, in light and dark, with and without cards.">
-<meta name="theme-color" content="#FAF3F8">
+<meta name="theme-color" content="#FFF3FD">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
