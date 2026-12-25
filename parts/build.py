@@ -20,6 +20,11 @@ html = f'''<!DOCTYPE html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MyUPI">
+<meta name="color-scheme" content="light dark">
+<script>/* paint the theme colour before first frame: iOS fills the home-indicator band with the html background */
+(function(){{var m;try{{var h=location.hash.slice(1).split('/')[2];m=(h==='dark'||h==='light')?h:(JSON.parse(localStorage.getItem('myupi-home-state'))||{{}}).m}}catch(e){{}}
+if(m!=='dark'&&m!=='light')m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+var d=document.documentElement,c=m==='dark'?'#090b0c':'#fff';d.style.backgroundColor=c;d.style.colorScheme=m;}})();</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">

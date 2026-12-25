@@ -92,3 +92,6 @@ img{display:block;-webkit-user-drag:none}
 
 /* slice tint matched to the other hosts (same OKLCH lightness + chroma as their average, slice hue kept) */
 .h-slice{--tl:#FAF3F8;--td:#130611}
+
+/* gesture-bar band: installed app fills the full screen height (iOS otherwise leaves a band it paints with the html colour) */
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{min-height:100vh}}

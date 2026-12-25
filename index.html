@@ -10,6 +10,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MyUPI">
+<meta name="color-scheme" content="light dark">
+<script>/* paint the theme colour before first frame: iOS fills the home-indicator band with the html background */
+(function(){var m;try{var h=location.hash.slice(1).split('/')[2];m=(h==='dark'||h==='light')?h:(JSON.parse(localStorage.getItem('myupi-home-state'))||{}).m}catch(e){}
+if(m!=='dark'&&m!=='light')m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+var d=document.documentElement,c=m==='dark'?'#090b0c':'#fff';d.style.backgroundColor=c;d.style.colorScheme=m;})();</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -234,6 +239,9 @@ img{display:block;-webkit-user-drag:none}
 /* slice tint matched to the other hosts (same OKLCH lightness + chroma as their average, slice hue kept) */
 .h-slice{--tl:#FAF3F8;--td:#130611}
 
+/* gesture-bar band: installed app fills the full screen height (iOS otherwise leaves a band it paints with the html colour) */
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{min-height:100vh}}
+
 </style>
 </head>
 <body>
@@ -349,6 +357,7 @@ function paint(){
   root.style.setProperty('--capc',d?'#fff':'#16181C');
   root.style.setProperty('--pbg',d?'#090b0c':'#fff');
   root.style.colorScheme=d?'dark':'light';
+  if(mob){ root.style.backgroundColor=d?'#090b0c':'#fff'; document.body.style.backgroundColor=d?'#090b0c':'#fff'; } else { root.style.backgroundColor=''; document.body.style.backgroundColor=''; }
   themeMeta.setAttribute('content',mob?tint:(d?'#1B1D20':'#E9EBEE'));
   const cta=CTA[st.h][d?1:0];
   sheet.style.setProperty('--dbg',cta); sheet.style.setProperty('--dfg',lum(cta)>.35?'#000000e6':'#fff');

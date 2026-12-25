@@ -29,6 +29,7 @@ function paint(){
   root.style.setProperty('--capc',d?'#fff':'#16181C');
   root.style.setProperty('--pbg',d?'#090b0c':'#fff');
   root.style.colorScheme=d?'dark':'light';
+  if(mob){ root.style.backgroundColor=d?'#090b0c':'#fff'; document.body.style.backgroundColor=d?'#090b0c':'#fff'; } else { root.style.backgroundColor=''; document.body.style.backgroundColor=''; }
   themeMeta.setAttribute('content',mob?tint:(d?'#1B1D20':'#E9EBEE'));
   const cta=CTA[st.h][d?1:0];
   sheet.style.setProperty('--dbg',cta); sheet.style.setProperty('--dfg',lum(cta)>.35?'#000000e6':'#fff');
