@@ -100,3 +100,6 @@ img{display:block;-webkit-user-drag:none}
 .fs.mob #stage{padding-top:0}
 .fs.mob .ph{margin-top:0}
 .fs.mob .sb .tm,.fs.mob .sb .st{visibility:visible}
+
+/* autopay deal waits (stacked out of sight) until the card is on screen, then plays once per Home landing */
+.xc.ap.arm:not(.go) .tile.dl{transform:translate(var(--x),64px) rotate(0deg)}

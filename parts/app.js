@@ -1,7 +1,8 @@
 /* ---------- playable app ---------- */
 const TINT={slice:['#FAF3F8','#130611'],paytm:['#F1F8FC','#00101A'],navi:['#F6F3F8','#0D0612'],phonepe:['#F6F2FA','#0D0618'],bhim:['#FCF5EE','#140A03']};
 const CTA={slice:['#D30AD7','#D30AD7'],paytm:['#00B9F1','#00B9F1'],navi:['#7A2E9E','#C08AD8'],phonepe:['#5F259F','#A77BE0'],bhim:['#F47920','#F47920']};
-const OK={h:HOSTS.map(x=>x.k),v:['v1','v2'],m:['light','dark']};
+const OK={h:HOSTS.map(x=>x.k),v:['v1','v2'],m:['light','dark'],s:['home','txn','autopay']};
+const CALM=matchMedia('(prefers-reduced-motion: reduce)');
 const KEY='myupi-home-state';
 const root=document.documentElement;
 const stage=document.getElementById('stage');
@@ -9,11 +10,14 @@ const sheet=document.getElementById('sheet');
 const themeMeta=document.querySelector('meta[name=theme-color]');
 
 function valid(s){return s&&OK.h.includes(s.h)&&OK.v.includes(s.v)&&OK.m.includes(s.m)}
+/* screen (home / txn / autopay) lives only in the URL: launching the app always opens Home */
 function readState(){
-  const [h,v,m]=location.hash.slice(1).split('/'); if(valid({h,v,m})) return {h,v,m};
-  try{const s=JSON.parse(localStorage.getItem(KEY)); if(valid(s)) return s;}catch(e){}
-  return {h:'slice',v:'v1',m:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'};
+  const [h,v,m,sc]=location.hash.slice(1).split('/'), s=OK.s.includes(sc)?sc:'home';
+  if(valid({h,v,m})) return {h,v,m,s};
+  try{const o=JSON.parse(localStorage.getItem(KEY)); if(valid(o)) return {h:o.h,v:o.v,m:o.m,s};}catch(e){}
+  return {h:'slice',v:'v1',m:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',s};
 }
+const hashFor=o=>`#${o.h}/${o.v}/${o.m}${o.s&&o.s!=='home'?'/'+o.s:''}`;
 let st=readState();
 if(!document.querySelector('.gbar')) document.body.insertAdjacentHTML('beforeend','<div class="gbar" aria-hidden="true"></div>');
 /* installed full screen (as in fingerprint-pay): Android hides its bars, so the bottom shows the app's own white/black;
@@ -29,7 +33,7 @@ function paint(){
   const d=st.m==='dark', mob=isMob();
   root.classList.toggle('mob',mob); root.classList.toggle('desk',!mob);
   root.style.setProperty('--z',mob?root.clientWidth/360:1);
-  const tint=TINT[st.h][d?1:0];
+  const tint=st.s==='home'?TINT[st.h][d?1:0]:(d?'#090b0c':'#fff'); /* Autopay and Transactions: no top tint */
   root.style.setProperty('--page',mob?(d?'#090b0c':'#fff'):(d?'#1B1D20':'#E9EBEE'));
   root.style.setProperty('--stint',tint);
   root.style.setProperty('--capc',d?'#fff':'#16181C');
@@ -40,24 +44,37 @@ function paint(){
   const cta=CTA[st.h][d?1:0];
   sheet.style.setProperty('--dbg',cta); sheet.style.setProperty('--dfg',lum(cta)>.35?'#000000e6':'#fff');
 }
+let lastS=null, homeY=0;
 function render(){
+  const prev=lastS; lastS=st.s;
+  if(prev==='home'&&st.s!=='home') homeY=scrollY;
   stage.querySelector('.ph')?.remove(); stage.querySelector('.foot')?.remove();
-  stage.insertAdjacentHTML('beforeend',phone(st.h,st.m,st.v)+'<div class="foot"></div>');
+  stage.insertAdjacentHTML('beforeend',(st.s==='home'?phone(st.h,st.m,st.v):flow(st.s,st.m))+'<div class="foot"></div>');
+  const ph=stage.querySelector('.ph');
+  fsheet=null;
+  if(st.s==='txn'){ if(prev!=='txn') FSEL={}; applyFilters(); }
+  if(prev&&prev!==st.s&&!CALM.matches) ph.classList.add(st.s==='home'?'pop':'push');
   tickTime();
-  const lk=stage.querySelector('.ph .lock');
-  lk.setAttribute('role','button'); lk.tabIndex=0;
-  lk.setAttribute('aria-label',`${HOSTS.find(x=>x.k===st.h).n} · MyUPI. Switch app, layout or theme`);
-  lk.setAttribute('aria-haspopup','dialog');
+  if(st.s==='home'){
+    const lk=ph.querySelector('.lock');
+    lk.setAttribute('role','button'); lk.tabIndex=0;
+    lk.setAttribute('aria-label',`${HOSTS.find(x=>x.k===st.h).n} · MyUPI. Switch app, layout or theme`);
+    lk.setAttribute('aria-haspopup','dialog');
+  }
   paint(); syncSheet();
-  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
-  history.replaceState(null,'',`#${st.h}/${st.v}/${st.m}`);
+  if(prev!==st.s) scrollTo(0,st.s==='home'&&prev?homeY:0);
+  try{localStorage.setItem(KEY,JSON.stringify({h:st.h,v:st.v,m:st.m}))}catch(e){}
+  history.replaceState(history.state,'',hashFor(st));
 }
+/* move between screens: forward pushes a history entry so the phone's back gesture returns */
+function go(s){ if(st.s===s) return; history.pushState({d:1},'',hashFor({...st,s})); st={...st,s}; render(); }
+function back(){ if(history.state&&history.state.d) history.back(); else { st={...st,s:'home'}; render(); } }
 
 /* sheet */
 function syncSheet(){
   sheet.classList.toggle('dk',st.m==='dark');
   sheet.querySelector('.hosts').innerHTML=HOSTS.map(x=>`<button class="hc" data-k="h" data-v="${x.k}" aria-pressed="${x.k===st.h}" aria-label="${x.n}"><span class="lock">${logo(x.k,st.m)}</span></button>`).join('');
-  sheet.querySelectorAll('.seg2 button').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.v));
+  sheet.querySelectorAll('.seg2 button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.k==='z'?zState():st[b.dataset.k])===b.dataset.v));
 }
 let lastFocus=null;
 function openSheet(){ lastFocus=document.activeElement; clearTimeout(sheet._t); sheet.classList.add('shown'); void sheet.offsetWidth; root.classList.add('open'); sheet.setAttribute('aria-hidden','false'); hideHint(true);
@@ -66,13 +83,19 @@ function closeSheet(){ root.classList.remove('open'); clearTimeout(sheet._t); sh
 sheet.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   if(b.classList.contains('done')) return closeSheet();
+  if(b.dataset.k==='z'){ setZ(b.dataset.v); syncSheet(); return; }
   const k=b.dataset.k; if(!k||st[k]===b.dataset.v) return;
   st={...st,[k]:b.dataset.v}; render();
   sheet.querySelector(`[data-k="${k}"][data-v="${b.dataset.v}"]`)?.focus({preventScroll:true});
 });
 document.getElementById('scrim').addEventListener('click',closeSheet);
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&root.classList.contains('open')) closeSheet(); });
-stage.addEventListener('click',e=>{ if(e.target.closest('.ph .lock')) openSheet(); });
+stage.addEventListener('click',e=>{
+  if(e.target.closest('.ph .lock')) return openSheet();
+  if(st.s!=='home') return;
+  if(e.target.closest('.ph .xc.ap')) return go('autopay');
+  if(e.target.closest('.ph .va, .ph .tx')) return go('txn');
+});
 stage.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.closest('.ph .lock')){e.preventDefault();openSheet();} });
 
 /* drag the sheet down to close */
@@ -90,7 +113,9 @@ function maybeHint(){ let seen=false; try{seen=!!localStorage.getItem(KEY+'-hint
   if(seen) return; setTimeout(()=>{hint.classList.add('on'); hintT=setTimeout(()=>hideHint(true),5000)},900); }
 
 addEventListener('resize',paint);
-addEventListener('hashchange',()=>{const s=readState(); if(JSON.stringify(s)!==JSON.stringify(st)){st=s;render();}});
+function syncFromUrl(){ const s=readState(); if(JSON.stringify(s)!==JSON.stringify(st)){st=s;render();} }
+addEventListener('popstate',()=>{ if(closeFlowSheet(true)) return; syncFromUrl(); });
+addEventListener('hashchange',syncFromUrl);
 render(); maybeHint();
 
 /* warm every image so switching never flashes */
@@ -99,7 +124,6 @@ if('serviceWorker' in navigator && location.protocol==='https:') { navigator.ser
   let had=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(had) location.reload(); had=true; }); }
 
 /* ---------- motion ported from v49 ---------- */
-const CALM=matchMedia('(prefers-reduced-motion: reduce)');
 /* Spends: legend line under the bar rotates through the categories (first line = Figma's 46% Shopping) */
 const SPC=[['Shopping',46,'#257de0'],['Entertainment',10,'#f47230'],['Investments',6,'#00b894'],['Travel',1,'#f2a600'],['Others',37,'#c9cdd4']];
 let rotT=null,rotI=null;
@@ -133,11 +157,24 @@ function deal(card,load){
   tiles.forEach((t,i)=>{t.style.animation=''; t.style.animationDelay=(load?.45+i*.05:i*.05)+'s'});
   card.classList.add('go');
 }
+/* the deal plays once every time Home is shown (first load, coming back from Autopay/Transactions, app or theme switch),
+   starting when the card is actually on screen; tapping the card opens Autopay */
+let apIO=null;
 function motion(){
+  apIO?.disconnect(); apIO=null;
+  if(st.s!=='home') return;
   spendsLegend();
   const ap=stage.querySelector('.ph .xc[aria-label^="Autopay"]'); if(!ap) return;
-  ap.classList.add('ap'); prepDeal(ap); if(!CALM.matches) deal(ap,true);
-  ap.addEventListener('click',()=>{ if(!CALM.matches) deal(ap,false); });
+  ap.classList.add('ap'); prepDeal(ap); if(CALM.matches) return;
+  ap.classList.add('arm');
+  /* direct position check (IntersectionObserver misreads the zoomed phone frame on first paint) */
+  const check=()=>{ if(!ap.isConnected) return apIO?.disconnect();
+    const r=ap.getBoundingClientRect(), h=innerHeight;
+    if(r.top<h-r.height*.6&&r.bottom>r.height*.6){ apIO.disconnect(); deal(ap,true); } };
+  const onScroll=()=>check();
+  addEventListener('scroll',onScroll,{passive:true});
+  apIO={disconnect(){ removeEventListener('scroll',onScroll); apIO=null; }};
+  requestAnimationFrame(()=>requestAnimationFrame(check)); setTimeout(()=>apIO&&check(),150); /* timer too: rAF can be paused while the page is still coming up */
 }
 const _render=render; render=function(){ _render(); motion(); };
-motion();
+motion(); flowsInit();

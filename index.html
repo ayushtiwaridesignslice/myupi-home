@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>MyUPI Home</title>
-<meta name="description" content="Playable MyUPI Home mock-up inside five host apps: slice, Paytm, PhonePe, Navi and BHIM, in light and dark, with and without cards.">
+<meta name="description" content="Playable MyUPI Home mock-up inside five host apps: slice, Paytm, PhonePe, Navi and BHIM, in light and dark, with and without cards, plus Autopay and UPI transactions.">
 <meta name="theme-color" content="#FAF3F8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -247,6 +247,147 @@ img{display:block;-webkit-user-drag:none}
 .fs.mob .ph{margin-top:0}
 .fs.mob .sb .tm,.fs.mob .sb .st{visibility:visible}
 
+/* autopay deal waits (stacked out of sight) until the card is on screen, then plays once per Home landing */
+.xc.ap.arm:not(.go) .tile.dl{transform:translate(var(--x),64px) rotate(0deg)}
+
+/* ---------- Autopay + Transactions screens: same for every host, no top tint ---------- */
+/* the screen is a fixed-height viewport (scrolling inside) so bottom sheets sit on the visible bottom edge */
+.ph.scr{height:780px;display:flex;flex-direction:column;background:var(--bg)}
+.mob .ph.scr{height:calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--z) + 44px)}
+.fs.mob .ph.scr{height:calc((100dvh - env(safe-area-inset-bottom)) / var(--z))}
+.scr .f-top{flex:none;background:var(--bg);position:relative;z-index:2}
+.scr .f-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:24px}
+.scr .f-body::-webkit-scrollbar{display:none}
+/* app bar: 8px top pad + 36px status, then 12px side pad, 8px vertical, 48px icon targets */
+.scr .f-ab{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;height:64px}
+.scr .f-ab button{width:48px;height:48px;padding:12px;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.scr .f-ab img{width:24px;height:24px}
+.scr .f-hd{display:flex;flex-direction:column;gap:6px;padding:8px 24px 24px;letter-spacing:.02em}
+.scr .f-hd h1{font:500 24px/32px Rubik,sans-serif;color:var(--t1)}
+.scr .f-hd p{font-size:14px;line-height:20px;color:var(--t3)}
+.scr .f-sh{padding:8px 24px;font-size:10px;line-height:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--t3)}
+
+/* push / pop between Home and these screens */
+@keyframes f-push{from{transform:translateX(28px);opacity:0}to{transform:none;opacity:1}}
+@keyframes f-pop{from{transform:translateX(-28px);opacity:0}to{transform:none;opacity:1}}
+.ph.push{animation:f-push .32s cubic-bezier(.32,.72,0,1) both}
+.ph.pop{animation:f-pop .32s cubic-bezier(.32,.72,0,1) both}
+
+/* ---------- Transactions list (Figma 78:52136) ---------- */
+.scr .f-tx{display:flex;gap:16px;align-items:center;width:100%;padding:16px 24px 16px 16px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;letter-spacing:.02em}
+.scr .f-av{width:44px;height:44px;border-radius:22px;background:var(--sub);display:grid;place-items:center;flex:none}
+.scr .f-av img{width:16px;height:16px}
+.scr .f-av img.in{transform:rotate(180deg)}
+.scr .f-d{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.scr .f-d b{font-size:14px;line-height:20px;font-weight:400;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scr .f-sub{display:flex;gap:4px;align-items:center;font-size:12px;line-height:16px;color:var(--t2);white-space:nowrap}
+.scr .f-sub img{width:2px;height:2px}
+.scr .f-v{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:none;min-height:46px}
+.scr .f-v b{font-size:14px;line-height:20px;font-weight:400;color:var(--t1);white-space:nowrap}
+.scr .f-v b.pos{color:var(--pos)}
+.f-mk{position:relative;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 .375px #00000033;overflow:hidden;flex:none;display:block}
+.f-mk i{position:absolute;display:block}
+.f-mk i img{width:100%;height:100%}
+.scr .f-tx.failed .f-av{background:var(--negS)}
+.scr .f-tx.pending .f-av{background:var(--warnS)}
+.scr .f-tx.failed .f-v b,.scr .f-tx.pending .f-v b{color:var(--dis2)}
+.scr .f-v em{font-style:normal;font-size:12px;line-height:16px;color:var(--neg)}
+.scr .f-tx.pending .f-v em{color:var(--warn)}
+
+/* screen tokens (light; dark overrides below) */
+.ph.scr{--ov:#0000004d;--t4:#00000066;--dis2:#0000004d;--negS:#f9e4e5;--warnS:#fff0e0;--neg:#ce1d26;--warn:#ff8100;--olB:#00000033;--btn:#d30ad7;--btnT:#fff;--okC:#2bab3f;--sbg:var(--bg)}
+
+/* ---------- bottom sheets (Figma 78:52592 etc.) ---------- */
+.f-scrim{position:absolute;inset:0;z-index:5;background:var(--ov);opacity:0;transition:opacity .3s cubic-bezier(.32,.72,0,1)}
+.f-scrim.on{opacity:1}
+.f-sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;max-height:calc(100% - 64px);display:flex;flex-direction:column;background:var(--sbg);border-radius:16px 16px 0 0;padding-top:20px;
+  transform:translateY(100%);transition:transform .38s cubic-bezier(.32,.72,0,1);touch-action:none;letter-spacing:.02em;color:var(--t1)}
+.f-sheet.on{transform:none}
+.f-sheet.drag{transition:none}
+.f-sb{padding:16px 24px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;min-height:0}
+.f-stack{display:flex;flex-direction:column;gap:16px}
+.f-hero{display:flex;flex-direction:column;gap:24px;align-items:flex-start}
+.f-st{width:48px;height:48px;display:block}
+.f-st.ok{border-radius:24px;background:var(--okC);padding:6px}
+.f-st.ok img{width:36px;height:36px}
+.f-txt{display:flex;flex-direction:column;gap:8px}
+.f-txt h2{font:500 24px/32px Rubik,sans-serif;color:var(--t1)}
+.f-txt p{font-size:16px;line-height:24px;color:var(--t2)}
+.f-txt small{font-size:12px;line-height:16px;color:var(--t4)}
+.f-prs{display:flex;flex-direction:column;gap:8px}
+.f-pr{padding:8px 0;display:flex;flex-direction:column;gap:8px}
+.f-pr>span{font-size:12px;line-height:16px;color:var(--t3)}
+.f-pr>b{font-weight:400;font-size:14px;line-height:20px;color:var(--t1);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.f-app{width:20px;height:20px;border-radius:50%;flex:none}
+.f-bg{padding:16px 24px 0;flex:none}
+.f-btns{padding-bottom:16px;display:flex;gap:16px}
+.f-btn{flex:1 0 0;height:48px;padding:12px 24px;border-radius:100px;font:500 16px/24px Rubik,sans-serif;letter-spacing:.02em;cursor:pointer;white-space:nowrap;transition:opacity .12s}
+.f-btn:active{opacity:.7}
+.f-btn.o{background:transparent;border:1px solid var(--olB);color:var(--btn)}
+.f-btn.p{background:var(--btn);border:0;color:var(--btnT)}
+.f-home{flex:none;padding:8px 0;display:flex;justify-content:center}
+.f-home::before{content:"";width:128px;height:4px;border-radius:40px;background:var(--dis2)}
+/* on a real phone the system draws its own home indicator: keep the space, drop the fake bar */
+.mob .f-home{padding:0;height:calc(4px + env(safe-area-inset-bottom))}
+.mob .f-home::before{display:none}
+.f-sheet button:focus-visible{outline:2px solid var(--t1);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.f-sheet,.f-scrim{transition-duration:.01s}}
+
+/* ---------- Autopay list (78:53446) + sheet (78:53494) ---------- */
+.scr .f-ap{display:flex;gap:12px;align-items:flex-start;width:100%;padding:16px 24px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;letter-spacing:.02em}
+.scr .f-apl{flex:1;min-width:0;display:flex;gap:12px;align-items:center}
+.f-br{position:relative;width:40px;height:40px;border-radius:64px;border:1px solid var(--olS);overflow:hidden;flex:none;display:block;background:#fff}
+.f-br img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.f-br img.apple{left:-1.45%;top:-1.74%}
+.f-br img.hotstar{width:146.62%;height:146.62%;left:-23.98%;top:1.81%;object-fit:fill}
+.f-br.big{width:48px;height:48px;border-width:1.2px;border-radius:76.8px}
+.scr .f-apd{display:flex;flex-direction:column;gap:4px;min-width:0}
+.scr .f-apd b{font-size:16px;line-height:24px;font-weight:400;color:var(--t1)}
+.scr .f-apd span{font-size:12px;line-height:16px;color:var(--t2);white-space:nowrap}
+.scr .f-apv{font-size:16px;line-height:24px;font-weight:400;color:var(--t1);text-align:right;flex:none}
+.f-amt{display:flex;gap:8px;align-items:center;color:var(--t2);white-space:nowrap;height:24px}
+.f-amt b{font:500 20px/24px Rubik,sans-serif}
+.f-amt i{font-style:normal;font-size:14px;line-height:20px;font-weight:500}
+.f-amt span{font-size:12px;line-height:16px}
+
+/* ---------- Filters sheet (78:55599) ---------- */
+.f-sheet:has(.fl){height:calc(100% - 42px);max-height:none;padding-top:20px;box-shadow:0 -4px 20px #0000001a}
+.fl{flex:1;min-height:0;display:flex;flex-direction:column}
+.fl-t{padding:12px 24px;font:500 20px/24px Rubik,sans-serif;color:var(--t1);flex:none}
+.fl-cols{flex:1;min-height:0;display:flex;margin-top:0}
+.fl-rail{width:116px;flex:none;background:var(--sub);overflow-y:auto;scrollbar-width:none}
+.fl-tab{position:relative;display:flex;align-items:center;width:100%;height:72px;padding:16px 24px;border:0;border-right:1px solid var(--line);background:var(--sub);font:400 14px/20px Rubik,sans-serif;letter-spacing:.02em;color:var(--t3);text-align:left;cursor:pointer}
+.fl-tab span{width:68px}
+.fl-tab.on{background:var(--sbg);border-right:0;font-weight:500;color:var(--t1)}
+.fl-tab.on span{width:auto;white-space:nowrap}
+.fl-tab i{position:absolute;left:97px;top:33px;width:6px;height:6px;border-radius:100px;background:var(--redDot)}
+.fl-list{flex:1;min-width:0;padding-top:24px;overflow-y:auto;scrollbar-width:none}
+.fl-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:16px 24px;border:0;background:none;font:400 16px/24px Rubik,sans-serif;letter-spacing:.02em;color:var(--t1);text-align:left;cursor:pointer}
+.fl-opt>span{flex:1;min-width:0}
+.fl-ck{width:24px;height:24px;flex:none;margin-left:16px}
+.f-l40,.fl-opt .f-l40{width:40px;height:40px;border-radius:50%;flex:none;display:block;position:relative;overflow:hidden}
+.f-l40.sl{background:#d30ad7}
+.f-l40.sl i{position:absolute;inset:37.5% 18.54% 40.41% 18.75%}
+.f-l40.sl img{width:100%;height:100%}
+.f-l40.ot{background:var(--card2);border:1px solid var(--line);display:grid;place-items:center}
+.f-l40.ot img{width:20px;height:20px}
+.fl-ft{flex:none;display:flex;gap:16px;padding:16px 24px 24px;background:var(--sbg)}
+.f-sheet:has(.fl) .f-home::before{width:127.33px;height:4.58px;border-radius:91.6px;background:var(--t1)}
+.scr .f-filter{position:relative}
+.scr .f-filter.on::after{content:"";position:absolute;top:11px;right:11px;width:6px;height:6px;border-radius:50%;background:var(--redDot)}
+.scr .f-empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:64px 24px;text-align:center;letter-spacing:.02em}
+.scr .f-empty b{font:500 16px/24px Rubik,sans-serif;color:var(--t1)}
+.scr .f-empty span{font-size:14px;line-height:20px;color:var(--t3);margin-bottom:20px}
+.scr .f-empty .f-btn{flex:none;width:auto}
+.scr [hidden]{display:none!important}
+.ph.scr{--olS:#eef2f5;--redDot:#e73842;--card2:#fff}
+
+/* preview sheet: 3-way segment */
+.seg2.three{grid-template-columns:1fr 1fr 1fr}
+
+/* ---------- Dark tokens (Figma dark frames 78:53956… / 78:55901) ---------- */
+.ph.scr.dk{--ov:#ffffff4d;--t4:#ffffff66;--dis2:#ffffff4d;--negS:#250507;--warnS:#2e1700;--neg:#da535a;--warn:#ff9f3d;--olB:#ffffff1a;--btn:#d30ad7;--btnT:#fff;--okC:#2bab3f;--sbg:#090b0c;--olS:#23272b;--redDot:#e73842;--card2:#ffffff0d}
+
 </style>
 </head>
 <body>
@@ -259,11 +400,12 @@ img{display:block;-webkit-user-drag:none}
   <div class="grp"><div class="gl">App</div><div class="hosts"></div></div>
   <div class="grp"><div class="gl">Layout</div><div class="seg2"><button data-k="v" data-v="v1">With cards</button><button data-k="v" data-v="v2">No cards</button></div></div>
   <div class="grp"><div class="gl">Theme</div><div class="seg2"><button data-k="m" data-v="light">Light</button><button data-k="m" data-v="dark">Dark</button></div></div>
+  <div class="grp"><div class="gl">Zomato payment in Transactions</div><div class="seg2 three"><button data-k="z" data-v="ok">Success</button><button data-k="z" data-v="failed">Failed</button><button data-k="z" data-v="pending">Pending</button></div></div>
   <button class="done">Done</button>
 </div>
 <div class="hint" id="hint" role="status">Tap the logo to switch app, layout or theme</div>
 <script>
-const ASSETS=["assets/dark/imgDevicesMobilePhone.svg", "assets/dark/imgDocumentsContacts.svg", "assets/dark/imgDot.svg", "assets/dark/imgG102.svg", "assets/dark/imgG106.svg", "assets/dark/imgG110.svg", "assets/dark/imgG114.svg", "assets/dark/imgG118.svg", "assets/dark/imgG122.svg", "assets/dark/imgG126.svg", "assets/dark/imgG130.svg", "assets/dark/imgG134.svg", "assets/dark/imgG138.svg", "assets/dark/imgG142.svg", "assets/dark/imgG30.svg", "assets/dark/imgG34.svg", "assets/dark/imgG38.svg", "assets/dark/imgG42.svg", "assets/dark/imgG50.svg", "assets/dark/imgG54.svg", "assets/dark/imgG58.svg", "assets/dark/imgG62.svg", "assets/dark/imgG66.svg", "assets/dark/imgG70.svg", "assets/dark/imgG74.svg", "assets/dark/imgG78.svg", "assets/dark/imgG82.svg", "assets/dark/imgG86.svg", "assets/dark/imgG90.svg", "assets/dark/imgG94.svg", "assets/dark/imgG98.svg", "assets/dark/imgGeneralPrivacy.svg", "assets/dark/imgGeneralShield.svg", "assets/dark/imgGeneralTapToPay.svg", "assets/dark/imgGroup.svg", "assets/dark/imgIcon.svg", "assets/dark/imgIcon1.svg", "assets/dark/imgIcon2.svg", "assets/dark/imgIcon3.svg", "assets/dark/imgImage.svg", "assets/dark/imgImage1.svg", "assets/dark/imgInterfaceAlign.svg", "assets/dark/imgInterfaceChevron.svg", "assets/dark/imgLine1.svg", "assets/dark/imgLogo.svg", "assets/dark/imgLogos.svg", "assets/dark/imgMessagingMessage.svg", "assets/dark/imgMessagingMessage1.svg", "assets/dark/imgSlice.svg", "assets/dark/imgStatusPro.svg", "assets/dark/imgVector.svg", "assets/hosts/bhim_dark.png", "assets/hosts/bhim_white.png", "assets/hosts/navi_dark.png", "assets/hosts/navi_logo.png", "assets/hosts/paytm_dark.svg", "assets/hosts/paytm_logo.svg", "assets/hosts/phonepe_dark.svg", "assets/hosts/phonepe_logo.svg", "assets/light/imgDevicesMobilePhone.svg", "assets/light/imgDocumentsContacts.svg", "assets/light/imgDot.svg", "assets/light/imgG102.svg", "assets/light/imgG106.svg", "assets/light/imgG110.svg", "assets/light/imgG114.svg", "assets/light/imgG118.svg", "assets/light/imgG122.svg", "assets/light/imgG126.svg", "assets/light/imgG130.svg", "assets/light/imgG134.svg", "assets/light/imgG138.svg", "assets/light/imgG142.svg", "assets/light/imgG30.svg", "assets/light/imgG34.svg", "assets/light/imgG38.svg", "assets/light/imgG42.svg", "assets/light/imgG50.svg", "assets/light/imgG54.svg", "assets/light/imgG58.svg", "assets/light/imgG62.svg", "assets/light/imgG66.svg", "assets/light/imgG70.svg", "assets/light/imgG74.svg", "assets/light/imgG78.svg", "assets/light/imgG82.svg", "assets/light/imgG86.svg", "assets/light/imgG90.svg", "assets/light/imgG94.svg", "assets/light/imgG98.svg", "assets/light/imgGeneralPrivacy.svg", "assets/light/imgGeneralShield.svg", "assets/light/imgGeneralTapToPay.svg", "assets/light/imgGroup.svg", "assets/light/imgIcon.svg", "assets/light/imgIcon1.svg", "assets/light/imgIcon2.svg", "assets/light/imgIcon3.svg", "assets/light/imgImage.svg", "assets/light/imgImage1.svg", "assets/light/imgInterfaceChevron.svg", "assets/light/imgLine1.svg", "assets/light/imgLogo.svg", "assets/light/imgLogos.svg", "assets/light/imgMessagingMessage.svg", "assets/light/imgMessagingMessage1.svg", "assets/light/imgSlice.svg", "assets/light/imgStatusPro.svg", "assets/light/imgTypeCentre.svg", "assets/light/imgVector.svg"];
+const ASSETS=["assets/dark/imgDevicesMobilePhone.svg", "assets/dark/imgDocumentsContacts.svg", "assets/dark/imgDot.svg", "assets/dark/imgG102.svg", "assets/dark/imgG106.svg", "assets/dark/imgG110.svg", "assets/dark/imgG114.svg", "assets/dark/imgG118.svg", "assets/dark/imgG122.svg", "assets/dark/imgG126.svg", "assets/dark/imgG130.svg", "assets/dark/imgG134.svg", "assets/dark/imgG138.svg", "assets/dark/imgG142.svg", "assets/dark/imgG30.svg", "assets/dark/imgG34.svg", "assets/dark/imgG38.svg", "assets/dark/imgG42.svg", "assets/dark/imgG50.svg", "assets/dark/imgG54.svg", "assets/dark/imgG58.svg", "assets/dark/imgG62.svg", "assets/dark/imgG66.svg", "assets/dark/imgG70.svg", "assets/dark/imgG74.svg", "assets/dark/imgG78.svg", "assets/dark/imgG82.svg", "assets/dark/imgG86.svg", "assets/dark/imgG90.svg", "assets/dark/imgG94.svg", "assets/dark/imgG98.svg", "assets/dark/imgGeneralPrivacy.svg", "assets/dark/imgGeneralShield.svg", "assets/dark/imgGeneralTapToPay.svg", "assets/dark/imgGroup.svg", "assets/dark/imgIcon.svg", "assets/dark/imgIcon1.svg", "assets/dark/imgIcon2.svg", "assets/dark/imgIcon3.svg", "assets/dark/imgImage.svg", "assets/dark/imgImage1.svg", "assets/dark/imgInterfaceAlign.svg", "assets/dark/imgInterfaceChevron.svg", "assets/dark/imgLine1.svg", "assets/dark/imgLogo.svg", "assets/dark/imgLogos.svg", "assets/dark/imgMessagingMessage.svg", "assets/dark/imgMessagingMessage1.svg", "assets/dark/imgSlice.svg", "assets/dark/imgStatusPro.svg", "assets/dark/imgVector.svg", "assets/flows/dark/app-amazonpay.png", "assets/flows/dark/app-cred.png", "assets/flows/dark/app-gpay-40.png", "assets/flows/dark/app-gpay.png", "assets/flows/dark/app-navi.png", "assets/flows/dark/app-phonepe.png", "assets/flows/dark/arrow-in.svg", "assets/flows/dark/arrow-out.svg", "assets/flows/dark/back.svg", "assets/flows/dark/bank-transfer-20.svg", "assets/flows/dark/bank-transfer.svg", "assets/flows/dark/brand-apple.jpg", "assets/flows/dark/brand-groww.png", "assets/flows/dark/brand-hotstar.jpg", "assets/flows/dark/brand-netflix.png", "assets/flows/dark/brand-spotify.png", "assets/flows/dark/check-36.svg", "assets/flows/dark/check-off.svg", "assets/flows/dark/check-on.svg", "assets/flows/dark/dot.svg", "assets/flows/dark/filter.svg", "assets/flows/dark/logo-blue.svg", "assets/flows/dark/logo-hdfc.svg", "assets/flows/dark/logo-hsbc.svg", "assets/flows/dark/logo-karnataka.svg", "assets/flows/dark/logo-slice-40.svg", "assets/flows/dark/logo-slice.svg", "assets/flows/dark/status-error-16.svg", "assets/flows/dark/status-failed-48.svg", "assets/flows/dark/status-pending-16.svg", "assets/flows/dark/status-pending-48.svg", "assets/flows/light/app-amazonpay.png", "assets/flows/light/app-cred.png", "assets/flows/light/app-gpay-40.png", "assets/flows/light/app-gpay.png", "assets/flows/light/app-navi.png", "assets/flows/light/app-phonepe.png", "assets/flows/light/arrow-in.svg", "assets/flows/light/arrow-out.svg", "assets/flows/light/back.svg", "assets/flows/light/bank-transfer-20.svg", "assets/flows/light/bank-transfer.svg", "assets/flows/light/brand-apple.jpg", "assets/flows/light/brand-groww.png", "assets/flows/light/brand-hotstar.jpg", "assets/flows/light/brand-netflix.png", "assets/flows/light/brand-spotify.png", "assets/flows/light/check-36.svg", "assets/flows/light/check-off.svg", "assets/flows/light/check-on.svg", "assets/flows/light/dot.svg", "assets/flows/light/filter.svg", "assets/flows/light/logo-blue.svg", "assets/flows/light/logo-hdfc.svg", "assets/flows/light/logo-hsbc.svg", "assets/flows/light/logo-karnataka.svg", "assets/flows/light/logo-slice-40.svg", "assets/flows/light/logo-slice.svg", "assets/flows/light/status-error-16.svg", "assets/flows/light/status-failed-48.svg", "assets/flows/light/status-pending-16.svg", "assets/flows/light/status-pending-48.svg", "assets/hosts/bhim_dark.png", "assets/hosts/bhim_white.png", "assets/hosts/navi_dark.png", "assets/hosts/navi_logo.png", "assets/hosts/paytm_dark.svg", "assets/hosts/paytm_logo.svg", "assets/hosts/phonepe_dark.svg", "assets/hosts/phonepe_logo.svg", "assets/light/imgDevicesMobilePhone.svg", "assets/light/imgDocumentsContacts.svg", "assets/light/imgDot.svg", "assets/light/imgG102.svg", "assets/light/imgG106.svg", "assets/light/imgG110.svg", "assets/light/imgG114.svg", "assets/light/imgG118.svg", "assets/light/imgG122.svg", "assets/light/imgG126.svg", "assets/light/imgG130.svg", "assets/light/imgG134.svg", "assets/light/imgG138.svg", "assets/light/imgG142.svg", "assets/light/imgG30.svg", "assets/light/imgG34.svg", "assets/light/imgG38.svg", "assets/light/imgG42.svg", "assets/light/imgG50.svg", "assets/light/imgG54.svg", "assets/light/imgG58.svg", "assets/light/imgG62.svg", "assets/light/imgG66.svg", "assets/light/imgG70.svg", "assets/light/imgG74.svg", "assets/light/imgG78.svg", "assets/light/imgG82.svg", "assets/light/imgG86.svg", "assets/light/imgG90.svg", "assets/light/imgG94.svg", "assets/light/imgG98.svg", "assets/light/imgGeneralPrivacy.svg", "assets/light/imgGeneralShield.svg", "assets/light/imgGeneralTapToPay.svg", "assets/light/imgGroup.svg", "assets/light/imgIcon.svg", "assets/light/imgIcon1.svg", "assets/light/imgIcon2.svg", "assets/light/imgIcon3.svg", "assets/light/imgImage.svg", "assets/light/imgImage1.svg", "assets/light/imgInterfaceChevron.svg", "assets/light/imgLine1.svg", "assets/light/imgLogo.svg", "assets/light/imgLogos.svg", "assets/light/imgMessagingMessage.svg", "assets/light/imgMessagingMessage1.svg", "assets/light/imgSlice.svg", "assets/light/imgStatusPro.svg", "assets/light/imgTypeCentre.svg", "assets/light/imgVector.svg"];
 const UPI={"p": [["89.98% 95.37% 0.13% 0", "imgG30"], ["89.6% 90.15% 0.01% 4.53%", "imgG34"], ["89.98% 88.31% 0.39% 9.79%", "imgG38"], ["89.98% 84.62% 0.39% 11.64%", "imgG42"], ["89.98% 83.02% 0.39% 15.07%", "imgG38"], ["89.98% 79.33% 0.39% 16.92%", "imgG50"], ["89.98% 74.98% 0.39% 20.39%", "imgG54"], ["89.98% 69.15% 0.39% 27.19%", "imgG58"], ["89.6% 65.81% 0.39% 29.67%", "imgG62"], ["89.98% 61.22% 0.39% 34.85%", "imgG66"], ["89.57% 56.77% 0 37.69%", "imgG70"], ["89.98% 52.48% 0.39% 43.77%", "imgG74"], ["89.6% 47.44% 0.01% 47.24%", "imgG78"], ["89.98% 43.63% 0.39% 52.98%", "imgG82"], ["89.76% 40.61% 0.13% 55.76%", "imgG86"], ["89.98% 36.73% 0.39% 61.37%", "imgG90"], ["89.6% 31.47% 0.01% 63.21%", "imgG94"], ["89.98% 27.66% 0.39% 68.95%", "imgG98"], ["89.98% 24.48% 0.39% 71.77%", "imgG102"], ["89.98% 21.21% 0.39% 75.25%", "imgG106"], ["89.98% 17.35% 0.39% 78.9%", "imgG110"], ["89.6% 14.03% 0.39% 81.46%", "imgG114"], ["89.75% 8.86% 0.13% 86.58%", "imgG118"], ["89.98% 5.27% 0.39% 90.98%", "imgG122"], ["28.92% 15.6% 18.41% 71.94%", "imgG126"], ["29.08% 25.22% 18.18% 36.85%", "imgG130"], ["29.07% 59.39% 18.16% 2.64%", "imgG134"], ["29.01% 0 18.18% 86.13%", "imgG138"], ["29.01% 4.63% 18.18% 81.49%", "imgG142"]], "g": ["0 12.81% 82.42% 13.33%", "imgGroup"]};
 const HOSTS=[
  {k:'slice',n:'slice'},{k:'paytm',n:'Paytm'},{k:'phonepe',n:'PhonePe'},{k:'navi',n:'Navi'},{k:'bhim',n:'BHIM'}];
@@ -331,10 +473,218 @@ function phone(h,m,v){
   return `<div class="ph ${v} h-${h} ${m==='dark'?'dk':''}">${top}${body}</div>`;
 }
 
+/* ---------- Autopay + Transactions: data and markup (Figma: My-UPI › Cladue › Transactions / Autopay / Filters) ---------- */
+const FA=(m,f)=>`assets/flows/${m}/${f}`;
+/* 20px bank/app mark inside a white circle; slice is its own purple disc */
+const MARK={
+  slice:{bg:'#d30ad7',f:'logo-slice.svg',ins:'37.5% 18.54% 40.41% 18.75%'},
+  hdfc:{f:'logo-hdfc.svg',ins:'25%'},
+  hsbc:{f:'logo-hsbc.svg',ins:'37.5% 25%'},
+  blue:{f:'logo-blue.svg',ins:'25%'},            /* SBI keyhole */
+  karnataka:{f:'logo-karnataka.svg',ins:'-1.875%'},
+  others:{bg:'var(--sub)',f:'bank-transfer.svg',ins:'25%',th:1},
+};
+const mark=(k,m,cls='')=>{const x=MARK[k];return `<span class="f-mk ${cls}"${x.bg?` style="background:${x.bg}"`:''}><i style="inset:${x.ins}"><img src="${FA(x.th?m:'light',x.f)}" alt=""></i></span>`};
+/* UPI app shown in a sheet: Cred / Gpay are plain round images; the rest use the filter sheet's app logos */
+const APPI={Cred:'app-cred.png',Gpay:'app-gpay.png'};
+const appMark=(a,m)=>APPI[a]?`<img class="f-app" src="${FA(m,APPI[a])}" alt="">`:APPL[a]?`<img class="f-app" src="${FA(m,APPL[a])}" alt="">`:mark('others',m);
+
+/* transactions, verbatim from the Figma list; st: ok / failed / pending, dir: out / in */
+const TXN=[
+  {n:'ZOMATO LIMITED',d:'24 Dec ‘26',a:'Cred',v:'₹480',dir:'out',mk:'slice',kind:'merchant',mon:'Dec 2026'},
+  {n:'Blue Tokai',d:'21 Dec ‘26',a:'slice',v:'₹265',dir:'in',mk:'hsbc',kind:'merchant',mon:'Dec 2026'},
+  {n:'Neha Rao',d:'17 Dec ‘26',a:'Gpay',v:'₹1,250',dir:'out',mk:'hdfc',kind:'p2p',mon:'Dec 2026'},
+  {n:'Blinkit',d:'12 Dec ‘26',a:'Phonepe',v:'₹734',dir:'out',mk:'blue',kind:'merchant',mon:'Dec 2026'},
+  {n:'Kabir Shah',d:'08 Dec ‘26',a:'slice',v:'₹920',dir:'in',mk:'blue',kind:'p2p',mon:'Dec 2026'},
+  {n:'Metro Mart',d:'03 Dec ‘26',a:'BHIM',v:'₹158',dir:'out',mk:'hdfc',kind:'merchant',mon:'Dec 2026'},
+  {n:'Meera Iyer',d:'28 Nov ‘26',a:'BHIM',v:'₹2,400',dir:'out',mk:'blue',kind:'p2p',mon:'Nov 2026'},
+];
+/* sheet details: Figma's four sheets are ZOMATO (merchant), Neha Rao (P2P) and the bank-transfer P2P (used for Meera Iyer);
+   the other rows follow the same pattern. [label, value, mark] */
+const BANK={slice:'slice credit card',hsbc:'HSBC bank',hdfc:'HDFC bank',blue:'SBI'};
+const TXD=[
+  {when:'24 DEC 2026, 2:45 PM',id:'6720342034203',mode:'Credit card',acct:['slice','slice credit card'],btn:['Raise a complaint']},
+  {when:'21 DEC 2026, 9:12 AM',id:'5129847730156',mode:'Bank transfer',acct:['hsbc','HSBC bank'],btn:['Raise a complaint']},
+  {when:'17 DEC 2026, 1:45 AM',id:'9384234232523',mode:'Credit card',acct:['hdfc','HDFC bank credit card UPI'],btn:['Raise complaint','Pay again']},
+  {when:'12 DEC 2026, 7:30 PM',id:'4401958823317',mode:'Bank transfer',acct:['blue','SBI'],btn:['Raise a complaint']},
+  {when:'08 DEC 2026, 6:05 PM',id:'7712039948261',mode:'Bank transfer',acct:['blue','SBI'],btn:['Raise a complaint']},
+  {when:'03 DEC 2026, 11:20 AM',id:'2290441187530',mode:'Bank transfer',acct:['hdfc','HDFC bank'],btn:['Raise a complaint']},
+  {when:'28 NOV 2026, 4:10 PM',id:'9384234232523',mode:'Bank transfer',acct:['blue','SBI'],ben:['karnataka','Karnataka bank xx9024'],btn:['Pay again!']},
+];
+const fTop=(m,title,sub,filter)=>`<div class="f-top">
+  <div class="sb"><span class="tm">9:41</span><img class="st" src="${A(m,'imgStatusPro')}" alt=""></div>
+  <div class="f-ab"><button class="f-back" aria-label="Back"><img src="${FA(m,'back.svg')}" alt=""></button>${filter?`<button class="f-filter" aria-label="Filters"><img src="${FA(m,'filter.svg')}" alt=""></button>`:''}</div></div>`;
+const fHead=(title,sub)=>`<div class="f-hd"><h1>${title}</h1><p>${sub}</p></div>`;
+
+function txRowF(t,i,m){
+  const pos=t.dir==='in'&&t.st!=='failed'&&t.st!=='pending';
+  return `<button class="f-tx${t.st?' '+t.st:''}" data-tx="${i}">
+   <span class="f-av"><img class="${t.dir==='in'?'in':''}" src="${FA(m,t.st==='failed'?'status-error-16.svg':t.st==='pending'?'status-pending-16.svg':'arrow-out.svg')}" alt="${t.dir==='in'?'Received':'Paid'}"></span>
+   <span class="f-d"><b>${t.n}</b><span class="f-sub"><span>${t.d}</span><img src="${FA(m,'dot.svg')}" alt=""><span>${t.a}</span></span></span>
+   <span class="f-v"><b class="${pos?'pos':''}">${t.v}</b>${t.st==='failed'?'<em>Failed</em>':t.st==='pending'?'<em>Pending</em>':mark(t.mk,m)}</span></button>`;
+}
+function flow(s,m){
+  const inner=s==='txn'?txnScreen(m):autopayScreen(m);
+  return `<div class="ph scr f-${s} ${m==='dark'?'dk':''}">${inner}</div>`;
+}
+
+/* first payment's status can be switched in the preview sheet (Success / Failed / Pending: Figma's three states) */
+function txnRows(){ const z=zState(); return TXN.map((t,i)=>i===0&&z!=='ok'?{...t,st:z}:t); }
+function txnScreen(m){
+  let mon='', rows='';
+  txnRows().forEach((t,i)=>{ if(t.mon!==mon){mon=t.mon; rows+=`<div class="f-sh">${mon}</div>`;} rows+=txRowF(t,i,m); });
+  return `${fTop(m,'','',true)}<div class="f-body">${fHead('UPI transactions','Across all upi app and bank accounts')}${rows}</div>`;
+}
+const pair=(l,v,mk)=>`<div class="f-pr"><span>${l}</span><b>${mk||''}<span>${v}</span></b></div>`;
+const btns=b=>b.length>1?`<div class="f-btns two"><button class="f-btn o" data-act="complaint">${b[0]}</button><button class="f-btn p" data-act="pay">${b[1]}</button></div>`
+  :`<div class="f-btns"><button class="f-btn ${b[0].endsWith('!')?'p':'o'}" data-act="${b[0].endsWith('!')?'pay':'complaint'}">${b[0].replace('!','')}</button></div>`;
+function txSheet(t,m){
+  const i=TXN.indexOf(TXN.find(x=>x.n===t.n)), d=TXD[i], st=i===0?zState():'ok', inn=t.dir==='in';
+  const icon=st==='failed'?`<img class="f-st" src="${FA(m,'status-failed-48.svg')}" alt="">`:st==='pending'?`<img class="f-st" src="${FA(m,'status-pending-48.svg')}" alt="">`
+    :`<span class="f-st ok"><img src="${FA(m,'check-36.svg')}" alt=""></span>`;
+  const title=st==='failed'?'Payment failed':st==='pending'?'Payment pending':inn?'Payment received':'Payment successful';
+  const b=st==='ok'?d.btn:['Raise a complaint'];
+  return `<div class="f-sb"><div class="f-stack"><div class="f-hero">${icon}<div class="f-txt"><h2>${title}</h2><p>${t.v} ${inn?'From':'To'} ${t.n}</p><small>${d.when}</small></div></div>
+   <div class="f-prs">${pair('Transaction ID',d.id)}${pair('Payment mode',d.mode)}${pair(inn?'Credited account':'Debited account',d.acct[1],mark(d.acct[0],m))}${pair('UPI app',t.a,appMark(t.a,m))}${d.ben?pair('Beneficiary account',d.ben[1],mark(d.ben[0],m)):''}</div></div></div>
+   <div class="f-bg">${btns(b)}</div>`;
+}
+
+/* preview-only: status of the first payment (Zomato) */
+const ZKEY='myupi-home-zomato';
+function zState(){ try{const z=localStorage.getItem(ZKEY); if(['ok','failed','pending'].includes(z)) return z;}catch(e){} return 'ok'; }
+function setZ(z){ try{localStorage.setItem(ZKEY,z)}catch(e){} }
+let APPL={};
+
+/* ---------- Autopay (Figma 78:53446 / 78:53494) ---------- */
+/* Netflix is Figma's sheet verbatim; the other mandates follow its pattern using their list subtitles (bank · app) */
+const AUTOPAY=[
+  {sec:'Entertainment',n:'Netflix',img:'brand-netflix.png',bank:'slice',app:'Cred',v:'₹980',till:'12-08-2034',freq:'Custom',ex:'22 times'},
+  {sec:'Entertainment',n:'Apple',img:'brand-apple.jpg',fit:'apple',bank:'SBI',app:'Phonepe',v:'₹499',till:'03-05-2031',freq:'Monthly',ex:'14 times'},
+  {sec:'Entertainment',n:'Spotify',img:'brand-spotify.png',bank:'SBI',app:'Cred',v:'₹359',till:'19-01-2030',freq:'Monthly',ex:'31 times'},
+  {sec:'Entertainment',n:'Hotstar',img:'brand-hotstar.jpg',fit:'hotstar',bank:'HDFC',app:'Phonepe',v:'₹599',till:'27-09-2029',freq:'Yearly',ex:'2 times'},
+  {sec:'Investment',n:'Groww',img:'brand-groww.png',bank:'SBI',app:'slice',v:'₹16,500',till:'05-02-2036',freq:'Monthly',ex:'18 times'},
+];
+const APBANK={slice:['slice','slice credit card'],SBI:['blue','SBI'],HDFC:['hdfc','HDFC bank']};
+const brand=(a,cls)=>`<span class="f-br ${cls||''}"><img class="${a.fit||''}" src="${FA('light',a.img)}" alt=""></span>`;
+function autopayScreen(m){
+  let sec='', rows='';
+  AUTOPAY.forEach((a,i)=>{ if(a.sec!==sec){sec=a.sec; rows+=`<div class="f-sh">${sec}</div>`;}
+    rows+=`<button class="f-ap" data-ap="${i}"><span class="f-apl">${brand(a)}<span class="f-apd"><b>${a.n}</b><span>${a.bank} · ${a.app}</span></span></span><b class="f-apv">${a.v}</b></button>`; });
+  return `${fTop(m)}<div class="f-body">${fHead('Autopay','Manage mandates across all UPI app')}${rows}</div>`;
+}
+function apSheet(a,m){
+  const b=APBANK[a.bank];
+  return `<div class="f-sb"><div class="f-stack"><div class="f-hero">${brand(a,'big')}<div class="f-txt"><h2>${a.n}</h2>
+    <div class="f-amt"><b>${a.v}</b><i>·</i><span>Valid till ${a.till}</span></div></div></div>
+   <div class="f-prs">${pair('Frequency',a.freq)}${pair('Executed',a.ex)}${pair('Linked bank',b[1],mark(b[0],m))}${pair('Active on',a.app,a.app==='slice'?mark('slice',m):appMark(a.app,m))}</div></div></div>
+   <div class="f-bg"><div class="f-btns two"><button class="f-btn o" data-act="pause">Pause</button><button class="f-btn p" data-act="cancel">Cancel</button></div></div>`;
+}
+
+/* ---------- Filters (Figma 78:55599): rail of categories, checkbox list; Show results filters the list ---------- */
+APPL={Phonepe:'app-phonepe.png'};
+const FCATS=[
+  ['apps','All apps',[['slice','slice','slice'],['amazon','Amazon pay','app-amazonpay.png'],['gpay','Gpay','app-gpay-40.png'],['phonepe','Phonepe','app-phonepe.png'],['navi','Navi','app-navi.png'],['others','Others','others']]],
+  ['ptype','Payment type',[['out','Paid'],['in','Received']]],
+  ['status','Status',[['ok','Successful'],['pending','Pending'],['failed','Failed']]],
+  ['date','Date range',[['dec','December 2026'],['nov','November 2026']]],
+  ['amount','Amount',[['a1','Under ₹500'],['a2','₹500 – ₹2,000'],['a3','Above ₹2,000']]],
+  ['bank','Bank account',[['slice','slice credit card'],['hdfc','HDFC bank'],['blue','SBI'],['hsbc','HSBC bank']]],
+  ['mode','Mode',[['Credit card','Credit card'],['Bank transfer','Bank transfer']]],
+  ['type','Type',[['merchant','Merchants'],['p2p','People']]],
+];
+let FSEL={}, fDraft={}, fTab='apps';
+const appKey=a=>({slice:'slice',Gpay:'gpay',Phonepe:'phonepe'})[a]||'others';
+const amt=v=>+v.replace(/[^\d]/g,'');
+function txMatch(t,i){
+  const z=i===0?zState():'ok', test={
+    apps:appKey(t.a), ptype:t.dir, status:z, date:t.mon.startsWith('Dec')?'dec':'nov',
+    amount:amt(t.v)<500?'a1':amt(t.v)<=2000?'a2':'a3', bank:TXD[i].acct[0], mode:TXD[i].mode, type:t.kind};
+  return Object.entries(FSEL).every(([k,set])=>!set.length||set.includes(test[k]));
+}
+const fLogo=(o,m)=>o[2]==='slice'?`<span class="f-l40 sl"><i><img src="${FA('light','logo-slice-40.svg')}" alt=""></i></span>`
+  :o[2]==='others'?`<span class="f-l40 ot"><img src="${FA(m,'bank-transfer-20.svg')}" alt=""></span>`:o[2]?`<img class="f-l40" src="${FA(m,o[2])}" alt="">`:'';
+function filterBody(m){
+  const cat=FCATS.find(c=>c[0]===fTab), sel=fDraft[fTab]||[];
+  return `<div class="fl-rail">${FCATS.map(c=>`<button class="fl-tab${c[0]===fTab?' on':''}" data-c="${c[0]}" aria-pressed="${c[0]===fTab}"><span>${c[1]}</span>${(fDraft[c[0]]||[]).length?'<i></i>':''}</button>`).join('')}</div>
+   <div class="fl-list">${cat[2].map(o=>`<button class="fl-opt" data-o="${o[0]}" role="checkbox" aria-checked="${sel.includes(o[0])}">${fLogo(o,m)}<span>${o[1]}</span><img class="fl-ck" src="${FA(m,sel.includes(o[0])?'check-on.svg':'check-off.svg')}" alt=""></button>`).join('')}</div>`;
+}
+function filterSheet(m){
+  fDraft=JSON.parse(JSON.stringify(FSEL)); fTab='apps';
+  return `<div class="fl"><h2 class="fl-t">Filters</h2><div class="fl-cols">${filterBody(m)}</div>
+   <div class="fl-ft"><button class="f-btn o" data-act="fclear">Clear all</button><button class="f-btn p" data-act="fapply">Show results</button></div></div>`;
+}
+const redrawFilter=()=>{ const c=fsheet?.sh.querySelector('.fl-cols'); if(c) c.innerHTML=filterBody(st.m); };
+function pickFilterTab(b){ fTab=b.dataset.c; redrawFilter(); }
+function toggleFilter(b){ const o=b.dataset.o, s=new Set(fDraft[fTab]||[]); s.has(o)?s.delete(o):s.add(o); fDraft[fTab]=[...s]; redrawFilter(); }
+function applyFilters(){
+  const body=stage.querySelector('.scr.f-txn .f-body'); if(!body) return;
+  const rows=[...body.querySelectorAll('.f-tx')]; let shown=0;
+  rows.forEach(r=>{ const i=+r.dataset.tx, ok=txMatch(TXN[i],i); r.hidden=!ok; if(ok) shown++; });
+  body.querySelectorAll('.f-sh').forEach(h=>{ let n=h.nextElementSibling, any=false; while(n&&!n.classList.contains('f-sh')){ if(n.classList.contains('f-tx')&&!n.hidden) any=true; n=n.nextElementSibling; } h.hidden=!any; });
+  body.querySelector('.f-empty')?.remove();
+  if(!shown) body.insertAdjacentHTML('beforeend',`<div class="f-empty"><b>No transactions</b><span>Nothing matches these filters</span><button class="f-btn o" data-act="fclearlist">Clear filters</button></div>`);
+  const fb=stage.querySelector('.scr .f-filter'); fb?.classList.toggle('on',Object.values(FSEL).some(v=>v.length));
+}
+function sheetAction(b){
+  const a=b.dataset.act;
+  if(a==='fclear'){ fDraft={}; redrawFilter(); return; }
+  if(a==='fapply'){ FSEL=JSON.parse(JSON.stringify(fDraft)); applyFilters(); }
+  closeFlowSheet();
+}
+
+/* ---------- Autopay + Transactions: interaction (sheets, back, filters) ---------- */
+let fsheet=null;
+function openFlowSheet(html){
+  const ph=stage.querySelector('.ph.scr'); if(!ph) return;
+  closeFlowSheet(true,true);
+  ph.insertAdjacentHTML('beforeend',`<div class="f-scrim"></div><div class="f-sheet" role="dialog" aria-modal="true">${html}<div class="f-home"></div></div>`);
+  const sh=ph.lastElementChild, sc=sh.previousElementSibling;
+  fsheet={sc,sh};
+  void sh.offsetWidth; sc.classList.add('on'); sh.classList.add('on');
+  history.pushState({d:1,sh:1},'',location.href);
+  sh.querySelector('button')?.focus({preventScroll:true});
+}
+/* fromPop: the history entry is already gone (back gesture / history.back()); instant: no slide out */
+function closeFlowSheet(fromPop,instant){
+  if(!fsheet) return false;
+  if(!fromPop&&history.state&&history.state.sh){ history.back(); return true; }
+  const {sc,sh}=fsheet; fsheet=null;
+  if(instant||CALM.matches){ sc.remove(); sh.remove(); return true; }
+  sc.classList.remove('on'); sh.classList.remove('on'); sh.style.transform='';
+  setTimeout(()=>{sc.remove();sh.remove();},380);
+  return true;
+}
+function flowsInit(){
+  stage.addEventListener('click',e=>{
+    if(st.s==='home') return;
+    const t=e.target;
+    if(t.closest('.f-scrim')) return closeFlowSheet();
+    if(t.closest('.scr .f-back')) return back();
+    if(t.closest('.scr [data-act="fclearlist"]')){ FSEL={}; return applyFilters(); }
+    const sb=t.closest('.f-sheet [data-act]');
+    if(sb){ return sheetAction(sb); }
+    const row=t.closest('.scr [data-tx]'); if(row) return openFlowSheet(txSheet(TXN[+row.dataset.tx],st.m));
+    const ap=t.closest('.scr [data-ap]'); if(ap) return openFlowSheet(apSheet(AUTOPAY[+ap.dataset.ap],st.m));
+    if(t.closest('.scr .f-filter')) return openFlowSheet(filterSheet(st.m));
+    const tab=t.closest('.f-sheet .fl-tab'); if(tab) return pickFilterTab(tab);
+    const ck=t.closest('.f-sheet .fl-opt'); if(ck) return toggleFilter(ck);
+  });
+  addEventListener('keydown',e=>{ if(e.key==='Escape'&&fsheet) closeFlowSheet(); });
+  /* drag a sheet down to close */
+  let y0=null,dy=0,t0=0,el=null;
+  stage.addEventListener('pointerdown',e=>{ const sh=e.target.closest('.f-sheet'); if(!sh||e.target.closest('button,.fl-list')) return;
+    el=sh; y0=e.clientY; dy=0; t0=performance.now(); sh.classList.add('drag'); sh.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove',e=>{ if(y0===null) return; dy=Math.max(0,(e.clientY-y0)/(parseFloat(getComputedStyle(root).getPropertyValue('--z'))||1)); el.style.transform=`translateY(${dy}px)`; });
+  const end=()=>{ if(y0===null) return; el.classList.remove('drag'); const v=dy/Math.max(1,performance.now()-t0); y0=null;
+    if(dy>el.offsetHeight*.3||v>.6) closeFlowSheet(); else el.style.transform=''; };
+  stage.addEventListener('pointerup',end); stage.addEventListener('pointercancel',end);
+}
+
 /* ---------- playable app ---------- */
 const TINT={slice:['#FAF3F8','#130611'],paytm:['#F1F8FC','#00101A'],navi:['#F6F3F8','#0D0612'],phonepe:['#F6F2FA','#0D0618'],bhim:['#FCF5EE','#140A03']};
 const CTA={slice:['#D30AD7','#D30AD7'],paytm:['#00B9F1','#00B9F1'],navi:['#7A2E9E','#C08AD8'],phonepe:['#5F259F','#A77BE0'],bhim:['#F47920','#F47920']};
-const OK={h:HOSTS.map(x=>x.k),v:['v1','v2'],m:['light','dark']};
+const OK={h:HOSTS.map(x=>x.k),v:['v1','v2'],m:['light','dark'],s:['home','txn','autopay']};
+const CALM=matchMedia('(prefers-reduced-motion: reduce)');
 const KEY='myupi-home-state';
 const root=document.documentElement;
 const stage=document.getElementById('stage');
@@ -342,11 +692,14 @@ const sheet=document.getElementById('sheet');
 const themeMeta=document.querySelector('meta[name=theme-color]');
 
 function valid(s){return s&&OK.h.includes(s.h)&&OK.v.includes(s.v)&&OK.m.includes(s.m)}
+/* screen (home / txn / autopay) lives only in the URL: launching the app always opens Home */
 function readState(){
-  const [h,v,m]=location.hash.slice(1).split('/'); if(valid({h,v,m})) return {h,v,m};
-  try{const s=JSON.parse(localStorage.getItem(KEY)); if(valid(s)) return s;}catch(e){}
-  return {h:'slice',v:'v1',m:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'};
+  const [h,v,m,sc]=location.hash.slice(1).split('/'), s=OK.s.includes(sc)?sc:'home';
+  if(valid({h,v,m})) return {h,v,m,s};
+  try{const o=JSON.parse(localStorage.getItem(KEY)); if(valid(o)) return {h:o.h,v:o.v,m:o.m,s};}catch(e){}
+  return {h:'slice',v:'v1',m:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',s};
 }
+const hashFor=o=>`#${o.h}/${o.v}/${o.m}${o.s&&o.s!=='home'?'/'+o.s:''}`;
 let st=readState();
 if(!document.querySelector('.gbar')) document.body.insertAdjacentHTML('beforeend','<div class="gbar" aria-hidden="true"></div>');
 /* installed full screen (as in fingerprint-pay): Android hides its bars, so the bottom shows the app's own white/black;
@@ -362,7 +715,7 @@ function paint(){
   const d=st.m==='dark', mob=isMob();
   root.classList.toggle('mob',mob); root.classList.toggle('desk',!mob);
   root.style.setProperty('--z',mob?root.clientWidth/360:1);
-  const tint=TINT[st.h][d?1:0];
+  const tint=st.s==='home'?TINT[st.h][d?1:0]:(d?'#090b0c':'#fff'); /* Autopay and Transactions: no top tint */
   root.style.setProperty('--page',mob?(d?'#090b0c':'#fff'):(d?'#1B1D20':'#E9EBEE'));
   root.style.setProperty('--stint',tint);
   root.style.setProperty('--capc',d?'#fff':'#16181C');
@@ -373,24 +726,37 @@ function paint(){
   const cta=CTA[st.h][d?1:0];
   sheet.style.setProperty('--dbg',cta); sheet.style.setProperty('--dfg',lum(cta)>.35?'#000000e6':'#fff');
 }
+let lastS=null, homeY=0;
 function render(){
+  const prev=lastS; lastS=st.s;
+  if(prev==='home'&&st.s!=='home') homeY=scrollY;
   stage.querySelector('.ph')?.remove(); stage.querySelector('.foot')?.remove();
-  stage.insertAdjacentHTML('beforeend',phone(st.h,st.m,st.v)+'<div class="foot"></div>');
+  stage.insertAdjacentHTML('beforeend',(st.s==='home'?phone(st.h,st.m,st.v):flow(st.s,st.m))+'<div class="foot"></div>');
+  const ph=stage.querySelector('.ph');
+  fsheet=null;
+  if(st.s==='txn'){ if(prev!=='txn') FSEL={}; applyFilters(); }
+  if(prev&&prev!==st.s&&!CALM.matches) ph.classList.add(st.s==='home'?'pop':'push');
   tickTime();
-  const lk=stage.querySelector('.ph .lock');
-  lk.setAttribute('role','button'); lk.tabIndex=0;
-  lk.setAttribute('aria-label',`${HOSTS.find(x=>x.k===st.h).n} · MyUPI. Switch app, layout or theme`);
-  lk.setAttribute('aria-haspopup','dialog');
+  if(st.s==='home'){
+    const lk=ph.querySelector('.lock');
+    lk.setAttribute('role','button'); lk.tabIndex=0;
+    lk.setAttribute('aria-label',`${HOSTS.find(x=>x.k===st.h).n} · MyUPI. Switch app, layout or theme`);
+    lk.setAttribute('aria-haspopup','dialog');
+  }
   paint(); syncSheet();
-  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
-  history.replaceState(null,'',`#${st.h}/${st.v}/${st.m}`);
+  if(prev!==st.s) scrollTo(0,st.s==='home'&&prev?homeY:0);
+  try{localStorage.setItem(KEY,JSON.stringify({h:st.h,v:st.v,m:st.m}))}catch(e){}
+  history.replaceState(history.state,'',hashFor(st));
 }
+/* move between screens: forward pushes a history entry so the phone's back gesture returns */
+function go(s){ if(st.s===s) return; history.pushState({d:1},'',hashFor({...st,s})); st={...st,s}; render(); }
+function back(){ if(history.state&&history.state.d) history.back(); else { st={...st,s:'home'}; render(); } }
 
 /* sheet */
 function syncSheet(){
   sheet.classList.toggle('dk',st.m==='dark');
   sheet.querySelector('.hosts').innerHTML=HOSTS.map(x=>`<button class="hc" data-k="h" data-v="${x.k}" aria-pressed="${x.k===st.h}" aria-label="${x.n}"><span class="lock">${logo(x.k,st.m)}</span></button>`).join('');
-  sheet.querySelectorAll('.seg2 button').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.v));
+  sheet.querySelectorAll('.seg2 button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.k==='z'?zState():st[b.dataset.k])===b.dataset.v));
 }
 let lastFocus=null;
 function openSheet(){ lastFocus=document.activeElement; clearTimeout(sheet._t); sheet.classList.add('shown'); void sheet.offsetWidth; root.classList.add('open'); sheet.setAttribute('aria-hidden','false'); hideHint(true);
@@ -399,13 +765,19 @@ function closeSheet(){ root.classList.remove('open'); clearTimeout(sheet._t); sh
 sheet.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   if(b.classList.contains('done')) return closeSheet();
+  if(b.dataset.k==='z'){ setZ(b.dataset.v); syncSheet(); return; }
   const k=b.dataset.k; if(!k||st[k]===b.dataset.v) return;
   st={...st,[k]:b.dataset.v}; render();
   sheet.querySelector(`[data-k="${k}"][data-v="${b.dataset.v}"]`)?.focus({preventScroll:true});
 });
 document.getElementById('scrim').addEventListener('click',closeSheet);
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&root.classList.contains('open')) closeSheet(); });
-stage.addEventListener('click',e=>{ if(e.target.closest('.ph .lock')) openSheet(); });
+stage.addEventListener('click',e=>{
+  if(e.target.closest('.ph .lock')) return openSheet();
+  if(st.s!=='home') return;
+  if(e.target.closest('.ph .xc.ap')) return go('autopay');
+  if(e.target.closest('.ph .va, .ph .tx')) return go('txn');
+});
 stage.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.closest('.ph .lock')){e.preventDefault();openSheet();} });
 
 /* drag the sheet down to close */
@@ -423,7 +795,9 @@ function maybeHint(){ let seen=false; try{seen=!!localStorage.getItem(KEY+'-hint
   if(seen) return; setTimeout(()=>{hint.classList.add('on'); hintT=setTimeout(()=>hideHint(true),5000)},900); }
 
 addEventListener('resize',paint);
-addEventListener('hashchange',()=>{const s=readState(); if(JSON.stringify(s)!==JSON.stringify(st)){st=s;render();}});
+function syncFromUrl(){ const s=readState(); if(JSON.stringify(s)!==JSON.stringify(st)){st=s;render();} }
+addEventListener('popstate',()=>{ if(closeFlowSheet(true)) return; syncFromUrl(); });
+addEventListener('hashchange',syncFromUrl);
 render(); maybeHint();
 
 /* warm every image so switching never flashes */
@@ -432,7 +806,6 @@ if('serviceWorker' in navigator && location.protocol==='https:') { navigator.ser
   let had=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(had) location.reload(); had=true; }); }
 
 /* ---------- motion ported from v49 ---------- */
-const CALM=matchMedia('(prefers-reduced-motion: reduce)');
 /* Spends: legend line under the bar rotates through the categories (first line = Figma's 46% Shopping) */
 const SPC=[['Shopping',46,'#257de0'],['Entertainment',10,'#f47230'],['Investments',6,'#00b894'],['Travel',1,'#f2a600'],['Others',37,'#c9cdd4']];
 let rotT=null,rotI=null;
@@ -466,14 +839,27 @@ function deal(card,load){
   tiles.forEach((t,i)=>{t.style.animation=''; t.style.animationDelay=(load?.45+i*.05:i*.05)+'s'});
   card.classList.add('go');
 }
+/* the deal plays once every time Home is shown (first load, coming back from Autopay/Transactions, app or theme switch),
+   starting when the card is actually on screen; tapping the card opens Autopay */
+let apIO=null;
 function motion(){
+  apIO?.disconnect(); apIO=null;
+  if(st.s!=='home') return;
   spendsLegend();
   const ap=stage.querySelector('.ph .xc[aria-label^="Autopay"]'); if(!ap) return;
-  ap.classList.add('ap'); prepDeal(ap); if(!CALM.matches) deal(ap,true);
-  ap.addEventListener('click',()=>{ if(!CALM.matches) deal(ap,false); });
+  ap.classList.add('ap'); prepDeal(ap); if(CALM.matches) return;
+  ap.classList.add('arm');
+  /* direct position check (IntersectionObserver misreads the zoomed phone frame on first paint) */
+  const check=()=>{ if(!ap.isConnected) return apIO?.disconnect();
+    const r=ap.getBoundingClientRect(), h=innerHeight;
+    if(r.top<h-r.height*.6&&r.bottom>r.height*.6){ apIO.disconnect(); deal(ap,true); } };
+  const onScroll=()=>check();
+  addEventListener('scroll',onScroll,{passive:true});
+  apIO={disconnect(){ removeEventListener('scroll',onScroll); apIO=null; }};
+  requestAnimationFrame(()=>requestAnimationFrame(check)); setTimeout(()=>apIO&&check(),150); /* timer too: rAF can be paused while the page is still coming up */
 }
 const _render=render; render=function(){ _render(); motion(); };
-motion();
+motion(); flowsInit();
 
 </script>
 </body>

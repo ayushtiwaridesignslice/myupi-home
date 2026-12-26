@@ -14,7 +14,7 @@ html = f'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>MyUPI Home</title>
-<meta name="description" content="Playable MyUPI Home mock-up inside five host apps: slice, Paytm, PhonePe, Navi and BHIM, in light and dark, with and without cards.">
+<meta name="description" content="Playable MyUPI Home mock-up inside five host apps: slice, Paytm, PhonePe, Navi and BHIM, in light and dark, with and without cards, plus Autopay and UPI transactions.">
 <meta name="theme-color" content="#FAF3F8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,6 +34,8 @@ var d=document.documentElement,c=m==='dark'?'#090b0c':'#fff';d.style.backgroundC
 <style>
 {P('phone.css')}
 {P('app.css')}
+{P('flows-shell.css')}
+{P('flows.css')}
 </style>
 </head>
 <body>
@@ -46,12 +48,16 @@ var d=document.documentElement,c=m==='dark'?'#090b0c':'#fff';d.style.backgroundC
   <div class="grp"><div class="gl">App</div><div class="hosts"></div></div>
   <div class="grp"><div class="gl">Layout</div><div class="seg2"><button data-k="v" data-v="v1">With cards</button><button data-k="v" data-v="v2">No cards</button></div></div>
   <div class="grp"><div class="gl">Theme</div><div class="seg2"><button data-k="m" data-v="light">Light</button><button data-k="m" data-v="dark">Dark</button></div></div>
+  <div class="grp"><div class="gl">Zomato payment in Transactions</div><div class="seg2 three"><button data-k="z" data-v="ok">Success</button><button data-k="z" data-v="failed">Failed</button><button data-k="z" data-v="pending">Pending</button></div></div>
   <button class="done">Done</button>
 </div>
 <div class="hint" id="hint" role="status">Tap the logo to switch app, layout or theme</div>
 <script>
 const ASSETS={json.dumps(assets)};
 {P('phone.js')}
+{P('flows.js')}
+{P('flows-ap.js')}
+{P('flows-ui.js')}
 {P('app.js')}
 </script>
 </body>
