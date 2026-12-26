@@ -98,3 +98,20 @@
 .sp-ii span{font-size:14px;line-height:20px;color:var(--t2)}
 @media (prefers-reduced-motion:reduce){.sp-bar,.sp-hatch,.sp-pbar i{transition:none!important}.sp-list.in,.sp-mn span{animation:none!important}}
 .sp-hint{transition:opacity .3s}.sp-hint.bye{opacity:0}
+
+/* ---------- spacing pass (4/8 scale, rows match Transactions/Autopay rhythm) ---------- */
+.f-spends .sp{padding-bottom:48px}
+.sp-mon{padding-top:8px}
+.sp-hero{padding:24px 24px 0;gap:4px}
+.sp-cmp{margin-top:4px}
+.sp-ins{margin-top:24px}
+.sp-read{padding:40px 24px 16px}
+.sp-hint{padding-top:16px}
+.sp-lh{padding:40px 24px 8px 0}
+.sp-row{gap:16px;padding:16px 24px}
+.sp-av{width:44px;height:44px}
+.sp-d,.sp-v{gap:4px}
+.sp-paid{margin:32px 24px 0;padding:24px 0 12px}
+.sp-paid .f-sh,.sp-ps{padding-left:24px;padding-right:24px}
+.sp-pbar{margin:16px 24px 12px}
+.sp-pr{padding:12px 24px}

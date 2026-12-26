@@ -118,7 +118,7 @@ function spList(root){
 function spPaid(root){
   const mi=SP.mi, sel=SP.sel, tot=sel<0?spTot(mi):SPMON[mi].v[sel], cr=spCredit(mi,sel), bk=tot-cr, pc=v=>(v/tot*100).toFixed(1).replace('.0','');
   root.querySelector('.sp-paid').innerHTML=`<div class="f-sh">How you paid</div>
-   <p class="sp-ps">${sel<0?'All your spends':SPCAT[sel].n} across payment modes</p>
+   <p class="sp-ps">${sel<0?'Bank account and credit':SPCAT[sel].n+' · by payment mode'}</p>
    <div class="sp-pbar"><i style="flex:${bk} 0 0"></i>${cr?`<i class="cr" style="flex:${cr} 0 0"></i>`:''}</div>
    <div class="sp-pr"><i></i><span>Bank account</span><b>${pc(bk)}% · ${inr(bk)}</b></div>
    <div class="sp-pr cr"><i></i><span>Credit</span><b>${cr?pc(cr)+'% · '+inr(cr):'Not used'}</b></div>`;
