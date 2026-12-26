@@ -359,7 +359,6 @@ img{display:block;-webkit-user-drag:none}
 .fl-tab{position:relative;display:flex;align-items:center;width:100%;height:72px;padding:16px 24px;border:0;border-right:1px solid var(--line);background:var(--sub);font:400 14px/20px Rubik,sans-serif;letter-spacing:.02em;color:var(--t3);text-align:left;cursor:pointer}
 .fl-tab span{width:68px}
 .fl-tab.on{background:var(--sbg);border-right:0;font-weight:500;color:var(--t1)}
-.fl-tab.on span{width:auto;white-space:nowrap}
 .fl-tab i{position:absolute;left:97px;top:33px;width:6px;height:6px;border-radius:100px;background:var(--redDot)}
 .fl-list{flex:1;min-width:0;padding-top:24px;overflow-y:auto;scrollbar-width:none}
 .fl-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:16px 24px;border:0;background:none;font:400 16px/24px Rubik,sans-serif;letter-spacing:.02em;color:var(--t1);text-align:left;cursor:pointer}
@@ -394,6 +393,15 @@ img{display:block;-webkit-user-drag:none}
 .fl-ck.on rect{fill:var(--btn)}
 .fl-ck.on path{fill:none;stroke:var(--btnT);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .ph.scr.dk .fl-ck.on path{stroke:#000}
+
+/* fixes 2026-12-26 */
+/* side-by-side buttons: always equal halves (Figma flex 1 0 0); long labels use the side padding instead of widening one button */
+.f-btn{box-sizing:border-box} /* outline border inside the 48px, so outline and filled buttons match */
+.f-btns.two .f-btn{min-width:0;padding-left:8px;padding-right:8px}
+.f-btns.two .f-btn.p{border:1px solid transparent}
+/* installed full screen: these screens are pinned to the top of the screen, so nothing (page scroll, viewport settling) can push the bar up under the camera */
+.fs.mob .ph.scr{position:fixed;top:0;left:0}
+.mob.sub,.mob.sub body{overflow:hidden}
 
 </style>
 </head>
@@ -752,6 +760,7 @@ function render(){
     lk.setAttribute('aria-label',`${HOSTS.find(x=>x.k===st.h).n} · MyUPI. Switch app, layout or theme`);
     lk.setAttribute('aria-haspopup','dialog');
   }
+  root.classList.toggle('sub',st.s!=='home');
   paint(); syncSheet();
   if(prev!==st.s) scrollTo(0,st.s==='home'&&prev?homeY:0);
   try{localStorage.setItem(KEY,JSON.stringify({h:st.h,v:st.v,m:st.m}))}catch(e){}
@@ -859,9 +868,9 @@ function motion(){
   ap.classList.add('ap'); prepDeal(ap); if(CALM.matches) return;
   ap.classList.add('arm');
   /* direct position check (IntersectionObserver misreads the zoomed phone frame on first paint) */
-  const check=()=>{ if(!ap.isConnected) return apIO?.disconnect();
+  const check=()=>{ if(!apIO) return; if(!ap.isConnected) return apIO.disconnect();
     const r=ap.getBoundingClientRect(), h=innerHeight;
-    if(r.top<h-r.height*.6&&r.bottom>r.height*.6){ apIO.disconnect(); deal(ap,true); } };
+    if(r.top<h-r.height*.6&&r.bottom>r.height*.6){ apIO?.disconnect(); deal(ap,true); } };
   const onScroll=()=>check();
   addEventListener('scroll',onScroll,{passive:true});
   apIO={disconnect(){ removeEventListener('scroll',onScroll); apIO=null; }};

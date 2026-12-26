@@ -61,6 +61,7 @@ function render(){
     lk.setAttribute('aria-label',`${HOSTS.find(x=>x.k===st.h).n} · MyUPI. Switch app, layout or theme`);
     lk.setAttribute('aria-haspopup','dialog');
   }
+  root.classList.toggle('sub',st.s!=='home');
   paint(); syncSheet();
   if(prev!==st.s) scrollTo(0,st.s==='home'&&prev?homeY:0);
   try{localStorage.setItem(KEY,JSON.stringify({h:st.h,v:st.v,m:st.m}))}catch(e){}
@@ -168,9 +169,9 @@ function motion(){
   ap.classList.add('ap'); prepDeal(ap); if(CALM.matches) return;
   ap.classList.add('arm');
   /* direct position check (IntersectionObserver misreads the zoomed phone frame on first paint) */
-  const check=()=>{ if(!ap.isConnected) return apIO?.disconnect();
+  const check=()=>{ if(!apIO) return; if(!ap.isConnected) return apIO.disconnect();
     const r=ap.getBoundingClientRect(), h=innerHeight;
-    if(r.top<h-r.height*.6&&r.bottom>r.height*.6){ apIO.disconnect(); deal(ap,true); } };
+    if(r.top<h-r.height*.6&&r.bottom>r.height*.6){ apIO?.disconnect(); deal(ap,true); } };
   const onScroll=()=>check();
   addEventListener('scroll',onScroll,{passive:true});
   apIO={disconnect(){ removeEventListener('scroll',onScroll); apIO=null; }};
