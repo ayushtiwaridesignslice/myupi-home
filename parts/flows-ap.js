@@ -35,6 +35,8 @@ const FCATS=[
   ['mode','Mode',[['Credit card','Credit card'],['Bank transfer','Bank transfer']]],
   ['type','Type',[['merchant','Merchants'],['p2p','People']]],
 ];
+/* checked box drawn inline so it takes the host colour (Figma: 20px r6 fill + 1.6 tick, centred in 24) */
+const CKON='<svg class="fl-ck on" viewBox="-2 -2 24 24" aria-hidden="true"><rect width="20" height="20" rx="6"/><path d="M14 7.5 8.67 12.5 6 10"/></svg>';
 let FSEL={}, fDraft={}, fTab='apps';
 const appKey=a=>({slice:'slice',Gpay:'gpay',Phonepe:'phonepe'})[a]||'others';
 const amt=v=>+v.replace(/[^\d]/g,'');
@@ -49,7 +51,7 @@ const fLogo=(o,m)=>o[2]==='slice'?`<span class="f-l40 sl"><i><img src="${FA('lig
 function filterBody(m){
   const cat=FCATS.find(c=>c[0]===fTab), sel=fDraft[fTab]||[];
   return `<div class="fl-rail">${FCATS.map(c=>`<button class="fl-tab${c[0]===fTab?' on':''}" data-c="${c[0]}" aria-pressed="${c[0]===fTab}"><span>${c[1]}</span>${(fDraft[c[0]]||[]).length?'<i></i>':''}</button>`).join('')}</div>
-   <div class="fl-list">${cat[2].map(o=>`<button class="fl-opt" data-o="${o[0]}" role="checkbox" aria-checked="${sel.includes(o[0])}">${fLogo(o,m)}<span>${o[1]}</span><img class="fl-ck" src="${FA(m,sel.includes(o[0])?'check-on.svg':'check-off.svg')}" alt=""></button>`).join('')}</div>`;
+   <div class="fl-list">${cat[2].map(o=>`<button class="fl-opt" data-o="${o[0]}" role="checkbox" aria-checked="${sel.includes(o[0])}">${fLogo(o,m)}<span>${o[1]}</span>${sel.includes(o[0])?CKON:`<img class="fl-ck" src="${FA(m,'check-off.svg')}" alt="">`}</button>`).join('')}</div>`;
 }
 function filterSheet(m){
   fDraft=JSON.parse(JSON.stringify(FSEL)); fTab='apps';

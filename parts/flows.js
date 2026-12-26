@@ -50,7 +50,7 @@ function txRowF(t,i,m){
 }
 function flow(s,m){
   const inner=s==='txn'?txnScreen(m):autopayScreen(m);
-  return `<div class="ph scr f-${s} ${m==='dark'?'dk':''}">${inner}</div>`;
+  return `<div class="ph scr f-${s} h-${st.h} ${m==='dark'?'dk':''}">${inner}</div>`;
 }
 
 /* first payment's status can be switched in the preview sheet (Success / Failed / Pending: Figma's three states) */
