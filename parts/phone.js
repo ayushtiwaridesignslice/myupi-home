@@ -47,7 +47,7 @@ const manage=m=>`<div class="man"><div class="shd">Manage</div><div>
   <button class="mr"><span class="ma or"><div><i></i><img src="${A(m,'imgMessagingMessage1')}" alt=""></div></span><span>My complaints</span><span class="ch"><img src="${A(m,'imgInterfaceChevron')}" alt=""></span></button>
   <button class="mr"><span class="ma bl"><div><i></i><img src="${A(m,'imgGeneralShield')}" alt=""></div></span><span>UPI safety tips</span><span class="ch"><img src="${A(m,'imgInterfaceChevron')}" alt=""></span></button></div></div>`;
 const ACTS=[['imgDocumentsContacts','Verify<br>payee'],['imgMessagingMessage','Raise<br>complaint'],['imgDevicesMobilePhone','UPI<br>number'],['imgGeneralPrivacy','Safety<br>switch']];
-const acts=m=>`<div class="acts">${ACTS.map(a=>`<button class="act"><span class="c"><img src="${A(m,a[0])}" alt=""></span><span>${a[1]}</span></button>`).join('')}</div>`;
+const acts=m=>`<div class="acts">${ACTS.map((a,i)=>`<button class="act${i===0?' vf':''}"><span class="c"><img src="${A(m,a[0])}" alt=""></span><span>${a[1]}</span></button>`).join('')}</div>`;
 
 function phone(h,m,v){
   const top=`<div class="grad"></div>

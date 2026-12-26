@@ -37,6 +37,7 @@ var d=document.documentElement,c=m==='dark'?'#090b0c':'#fff';d.style.backgroundC
 {P('flows-shell.css')}
 {P('flows.css')}
 {P('flows-sp.css')}
+{P('flows-vp.css')}
 </style>
 </head>
 <body>
@@ -59,6 +60,7 @@ const ASSETS={json.dumps(assets)};
 {P('flows.js')}
 {P('flows-ap.js')}
 {P('flows-sp.js')}
+{P('flows-vp.js')}
 {P('flows-ui.js')}
 {P('app.js')}
 </script>

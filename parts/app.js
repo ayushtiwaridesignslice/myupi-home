@@ -1,7 +1,7 @@
 /* ---------- playable app ---------- */
 const TINT={slice:['#FAF3F8','#130611'],paytm:['#F1F8FC','#00101A'],navi:['#F6F3F8','#0D0612'],phonepe:['#F6F2FA','#0D0618'],bhim:['#FCF5EE','#140A03']};
 const CTA={slice:['#D30AD7','#D30AD7'],paytm:['#00B9F1','#00B9F1'],navi:['#7A2E9E','#C08AD8'],phonepe:['#5F259F','#A77BE0'],bhim:['#F47920','#F47920']};
-const OK={h:HOSTS.map(x=>x.k),v:['v1','v2'],m:['light','dark'],s:['home','txn','autopay','spends']};
+const OK={h:HOSTS.map(x=>x.k),v:['v1','v2'],m:['light','dark'],s:['home','txn','autopay','spends','verify']};
 const CALM=matchMedia('(prefers-reduced-motion: reduce)');
 const KEY='myupi-home-state';
 const root=document.documentElement;
@@ -54,6 +54,8 @@ function render(){
   fsheet=null;
   if(st.s==='txn'){ if(prev!=='txn') FSEL={}; applyFilters(); }
   if(st.s==='spends') spMount(ph,prev!=='spends');
+  if(prev==='verify'&&st.s!=='verify') vpStop();
+  if(st.s==='verify') vpMount(ph);
   if(prev&&prev!==st.s&&!CALM.matches) ph.classList.add(st.s==='home'?'pop':'push');
   tickTime();
   if(st.s==='home'){
@@ -96,6 +98,7 @@ stage.addEventListener('click',e=>{
   if(e.target.closest('.ph .lock')) return openSheet();
   if(st.s!=='home') return;
   if(e.target.closest('.ph .xc.ap')) return go('autopay');
+  if(e.target.closest('.ph .act.vf')) return go('verify');
   if(e.target.closest('.ph .xc[aria-label^="Spends"]')) return go('spends');
   if(e.target.closest('.ph .va, .ph .tx')) return go('txn');
 });

@@ -521,6 +521,114 @@ img{display:block;-webkit-user-drag:none}
 .sp-pbar{margin:16px 24px 12px}
 .sp-pr{padding:12px 24px}
 
+/* ---------- Verify payee scanner (always on camera, so always dark; the result sheet follows the app theme) ---------- */
+.ph.scr.f-verify{background:#000;position:relative;overflow:hidden;color:#fff}
+.f-verify .f-top{background:transparent;z-index:6}
+.vp-hd{position:absolute;top:52px;left:72px;right:72px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;letter-spacing:.02em;pointer-events:none}
+.vp-hd b{font:500 16px/24px Rubik,sans-serif;color:#fff}
+.vp-hd span{font-size:12px;line-height:16px;color:#ffffffb3}
+.vp-cam{position:absolute;inset:0;z-index:0;overflow:hidden}
+.vp-cam video,.vp-fake{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(var(--zm,1));transition:transform .32s cubic-bezier(.32,.72,0,1)}
+.vp-cam video{opacity:0}
+.vp-cam.live video{opacity:1}
+.vp-cam.live .vp-fake{display:none}
+.vp-fake{inset:-40px;width:auto;height:auto;filter:blur(22px);
+  background:radial-gradient(42% 30% at 28% 26%,#6d6155 0,transparent 70%),radial-gradient(38% 26% at 72% 40%,#4a5664 0,transparent 72%),radial-gradient(60% 34% at 50% 78%,#5a514a 0,transparent 70%),linear-gradient(#262421,#121110)}
+.f-verify .vp{position:absolute;inset:0;z-index:1}
+
+/* cutout: the window onto the camera, everything around it dimmed */
+.vp-cut{position:absolute;top:132px;left:50%;width:250px;height:250px;margin-left:-125px;border-radius:24px;box-shadow:0 0 0 100vmax #00000080;transition:opacity .24s,transform .32s cubic-bezier(.32,.72,0,1)}
+.vp-c{position:absolute;width:36px;height:36px;border:4px solid #fff;transition:border-color .2s,transform .2s}
+.vp-c.tl{top:-4px;left:-4px;border-right:0;border-bottom:0;border-top-left-radius:28px}
+.vp-c.tr{top:-4px;right:-4px;border-left:0;border-bottom:0;border-top-right-radius:28px}
+.vp-c.bl{bottom:-4px;left:-4px;border-right:0;border-top:0;border-bottom-left-radius:28px}
+.vp-c.br{bottom:-4px;right:-4px;border-left:0;border-top:0;border-bottom-right-radius:28px}
+.vp-cut.hit .vp-c{border-color:var(--btn)}
+.vp-cut.hit{transform:scale(.97)}
+.vp-line{position:absolute;left:20px;right:20px;top:16px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--btn),transparent);box-shadow:0 0 12px var(--btn);opacity:.85;animation:vp-scan 2.4s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes vp-scan{to{transform:translateY(214px)}}
+.vp-off{position:absolute;inset:0;display:grid;place-items:center;padding:32px;text-align:center;font-size:14px;line-height:20px;color:#ffffffb3;letter-spacing:.02em}
+
+.vp-acts{position:absolute;top:414px;left:0;right:0;display:flex;justify-content:center;gap:40px;transition:opacity .24s,transform .32s cubic-bezier(.32,.72,0,1)}
+.vp-a{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;padding:0;font:400 12px/16px Rubik,sans-serif;letter-spacing:.02em;color:#ffffffcc;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vp-a span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px solid #ffffff47;background:#00000047;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;transition:background-color .2s,color .2s,transform .15s}
+.vp-a svg{width:22px;height:22px}
+.vp-a b{font:500 14px/20px Rubik,sans-serif}
+.vp-a:active span{transform:scale(.92)}
+.vp-a.on span{background:#fff;color:#000;border-color:#fff}
+.vp-a:focus-visible span{outline:2px solid #fff;outline-offset:3px}
+
+/* typing: the scanner steps back behind a blur, the bar rides up above the keyboard */
+.vp-dim{position:absolute;inset:0;z-index:2;background:#000000a6;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .28s}
+.vp.typing .vp-dim{opacity:1;pointer-events:auto}
+.vp.typing .vp-cut,.vp.typing .vp-acts{opacity:0;transform:scale(.96);pointer-events:none}
+
+.vp-bot{position:absolute;left:24px;right:24px;bottom:24px;z-index:3;display:flex;flex-direction:column;gap:16px;transition:bottom .36s cubic-bezier(.32,.72,0,1)}
+.vp.typing .vp-bot{bottom:calc(var(--kb,0px) + 12px)}
+.vp-help{font-size:12px;line-height:16px;letter-spacing:.02em;color:#ffffffb3;text-align:center;opacity:0;transform:translateY(6px);transition:opacity .24s,transform .24s,color .2s;pointer-events:none}
+.vp.typing .vp-help{opacity:1;transform:none}
+.vp-help.err{color:#ff8a8f}
+.vp-bar{display:flex;align-items:center;gap:12px;height:56px;padding:0 8px 0 16px;border-radius:100px;border:1px solid #ffffff29;background:#15171aB8;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:border-color .2s,background-color .2s;cursor:text}
+.vp.typing .vp-bar{background:#1b1e22;border-color:#ffffff47}
+.vp-si{width:20px;height:20px;flex:none;color:#ffffffe6}
+.vp-si svg,.vp-x svg{width:100%;height:100%;display:block}
+.vp-bar input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;padding:0;font:400 14px/20px Rubik,sans-serif;letter-spacing:.02em;color:#fff;caret-color:var(--btn)}
+.vp-bar input::placeholder{color:#ffffff80}
+.vp-x{width:32px;height:32px;flex:none;border:0;background:none;padding:8px;color:#ffffff99;cursor:pointer}
+.vp-go{position:relative;flex:none;height:40px;padding:0 16px;border-radius:100px;border:0;background:var(--btn);color:var(--btnT);font:500 14px/20px Rubik,sans-serif;letter-spacing:.02em;cursor:pointer;transition:background-color .2s,color .2s,transform .15s}
+.vp-go:disabled{background:#ffffff1f;color:#ffffff66;cursor:default}
+.vp-go:not(:disabled):active{transform:scale(.95)}
+.vp-go.ld{color:transparent!important;background:var(--btn)!important}
+.vp-go.ld::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border-radius:50%;border:2px solid var(--btnT);border-right-color:transparent;animation:vp-spin .7s linear infinite}
+@keyframes vp-spin{to{transform:rotate(1turn)}}
+.vp-pw{display:flex;align-items:center;justify-content:center;gap:6px;height:20px;font-size:12px;line-height:16px;letter-spacing:.02em;color:#ffffff80;transition:opacity .24s,margin .36s cubic-bezier(.32,.72,0,1)}
+.vp.typing .vp-pw{opacity:0;margin-top:-36px;pointer-events:none}
+
+/* desktop frame only: stand-in keyboard (phones use their own) */
+.vp-kb{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:8px 3px 28px;background:#1d1e21;transform:translateY(100%);transition:transform .36s cubic-bezier(.32,.72,0,1);user-select:none;-webkit-user-select:none}
+.mob .vp-kb{display:none}
+.vp.typing .vp-kb{transform:none}
+.vp-kb div{display:flex;justify-content:center;gap:5px;margin-bottom:10px}
+.vp-kb i{flex:0 0 30px;height:40px;border-radius:6px;background:#47484c;color:#fff;font:400 17px/40px Rubik,sans-serif;font-style:normal;text-align:center;cursor:pointer;transition:background-color .1s}
+.vp-kb i.dn{background:#6d6e72}
+.vp-kb i.w{flex-basis:44px;font-size:15px}
+.vp-kb i.s{flex:1 1 auto}
+.vp-kb i.d{flex-basis:88px;background:var(--btn);color:var(--btnT)}
+.vp-kb i[data-k="⌫"]{flex-basis:44px;background:#2f3033}
+
+.vp-toast{position:absolute;left:50%;bottom:140px;z-index:5;padding:10px 16px;border-radius:100px;background:#fffffff2;color:#000000e6;font-size:14px;line-height:20px;letter-spacing:.02em;white-space:nowrap;opacity:0;transform:translate(-50%,8px);transition:opacity .2s,transform .24s;pointer-events:none}
+.vp-toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* result sheet */
+.vp-res{display:flex;flex-direction:column;align-items:center;text-align:center;letter-spacing:.02em;padding-top:8px}
+.vp-av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--btn) 14%,var(--sbg));color:var(--btn);font:500 22px/1 Rubik,sans-serif}
+.vp-st{width:48px;height:48px}
+.vp-ok{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:14px;line-height:20px;color:var(--pos)}
+.vp-ok svg{width:16px;height:16px}
+.vp-res h2{margin-top:4px;font:500 24px/32px Rubik,sans-serif;color:var(--t1)}
+.vp-st+h2{margin-top:16px}
+.vp-res>p{font-size:14px;line-height:20px;color:var(--t3);word-break:break-all}
+.vp-rows{width:100%;margin-top:24px;border-top:1px solid var(--line)}
+.vp-rows div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;font-size:14px;line-height:20px}
+.vp-rows span{color:var(--t3)}
+.vp-rows b{font-weight:400;color:var(--t1);text-align:right}
+.vp-note{margin-top:16px;font-size:12px;line-height:16px;color:var(--t3)}
+.vp-st~.vp-note{margin-top:12px;font-size:14px;line-height:20px}
+@media (prefers-reduced-motion:reduce){.vp-line{animation:none}.vp-bot,.vp-kb,.vp-cut,.vp-acts{transition:none}}
+.f-verify .sb .tm{color:#fff}
+.vp-pw{height:28px}
+.vp-pw .upi{zoom:1.4;opacity:.75}
+.vp.typing .vp-pw{margin-top:-44px}
+.vp-c.tl{top:0;left:0;border-top-left-radius:24px}
+.vp-c.tr{top:0;right:0;border-top-right-radius:24px}
+.vp-c.bl{bottom:0;left:0;border-bottom-left-radius:24px}
+.vp-c.br{bottom:0;right:0;border-bottom-right-radius:24px}
+.vp-c{width:40px;height:40px}
+.vp-kb{padding:8px 6px 28px}
+.vp-off[hidden]{display:none}
+.f-verify .f-scrim{background:#000000b3}
+.vp-rows span{white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -538,7 +646,7 @@ img{display:block;-webkit-user-drag:none}
 </div>
 <div class="hint" id="hint" role="status">Tap the logo to switch app, layout or theme</div>
 <script>
-const ASSETS=["assets/dark/imgDevicesMobilePhone.svg", "assets/dark/imgDocumentsContacts.svg", "assets/dark/imgDot.svg", "assets/dark/imgG102.svg", "assets/dark/imgG106.svg", "assets/dark/imgG110.svg", "assets/dark/imgG114.svg", "assets/dark/imgG118.svg", "assets/dark/imgG122.svg", "assets/dark/imgG126.svg", "assets/dark/imgG130.svg", "assets/dark/imgG134.svg", "assets/dark/imgG138.svg", "assets/dark/imgG142.svg", "assets/dark/imgG30.svg", "assets/dark/imgG34.svg", "assets/dark/imgG38.svg", "assets/dark/imgG42.svg", "assets/dark/imgG50.svg", "assets/dark/imgG54.svg", "assets/dark/imgG58.svg", "assets/dark/imgG62.svg", "assets/dark/imgG66.svg", "assets/dark/imgG70.svg", "assets/dark/imgG74.svg", "assets/dark/imgG78.svg", "assets/dark/imgG82.svg", "assets/dark/imgG86.svg", "assets/dark/imgG90.svg", "assets/dark/imgG94.svg", "assets/dark/imgG98.svg", "assets/dark/imgGeneralPrivacy.svg", "assets/dark/imgGeneralShield.svg", "assets/dark/imgGeneralTapToPay.svg", "assets/dark/imgGroup.svg", "assets/dark/imgIcon.svg", "assets/dark/imgIcon1.svg", "assets/dark/imgIcon2.svg", "assets/dark/imgIcon3.svg", "assets/dark/imgImage.svg", "assets/dark/imgImage1.svg", "assets/dark/imgInterfaceAlign.svg", "assets/dark/imgInterfaceChevron.svg", "assets/dark/imgLine1.svg", "assets/dark/imgLogo.svg", "assets/dark/imgLogos.svg", "assets/dark/imgMessagingMessage.svg", "assets/dark/imgMessagingMessage1.svg", "assets/dark/imgSlice.svg", "assets/dark/imgStatusPro.svg", "assets/dark/imgVector.svg", "assets/flows/dark/app-amazonpay.png", "assets/flows/dark/app-cred.png", "assets/flows/dark/app-gpay-40.png", "assets/flows/dark/app-gpay.png", "assets/flows/dark/app-navi.png", "assets/flows/dark/app-phonepe.png", "assets/flows/dark/arrow-in.svg", "assets/flows/dark/arrow-out.svg", "assets/flows/dark/back.svg", "assets/flows/dark/bank-transfer-20.svg", "assets/flows/dark/bank-transfer.svg", "assets/flows/dark/brand-apple.jpg", "assets/flows/dark/brand-groww.png", "assets/flows/dark/brand-hotstar.jpg", "assets/flows/dark/brand-netflix.png", "assets/flows/dark/brand-spotify.png", "assets/flows/dark/check-36.svg", "assets/flows/dark/check-off.svg", "assets/flows/dark/check-on.svg", "assets/flows/dark/dot.svg", "assets/flows/dark/filter.svg", "assets/flows/dark/logo-blue.svg", "assets/flows/dark/logo-hdfc.svg", "assets/flows/dark/logo-hsbc.svg", "assets/flows/dark/logo-karnataka.svg", "assets/flows/dark/logo-slice-40.svg", "assets/flows/dark/logo-slice.svg", "assets/flows/dark/status-error-16.svg", "assets/flows/dark/status-failed-48.svg", "assets/flows/dark/status-pending-16.svg", "assets/flows/dark/status-pending-48.svg", "assets/flows/light/app-amazonpay.png", "assets/flows/light/app-cred.png", "assets/flows/light/app-gpay-40.png", "assets/flows/light/app-gpay.png", "assets/flows/light/app-navi.png", "assets/flows/light/app-phonepe.png", "assets/flows/light/arrow-in.svg", "assets/flows/light/arrow-out.svg", "assets/flows/light/back.svg", "assets/flows/light/bank-transfer-20.svg", "assets/flows/light/bank-transfer.svg", "assets/flows/light/brand-apple.jpg", "assets/flows/light/brand-groww.png", "assets/flows/light/brand-hotstar.jpg", "assets/flows/light/brand-netflix.png", "assets/flows/light/brand-spotify.png", "assets/flows/light/check-36.svg", "assets/flows/light/check-off.svg", "assets/flows/light/check-on.svg", "assets/flows/light/dot.svg", "assets/flows/light/filter.svg", "assets/flows/light/logo-blue.svg", "assets/flows/light/logo-hdfc.svg", "assets/flows/light/logo-hsbc.svg", "assets/flows/light/logo-karnataka.svg", "assets/flows/light/logo-slice-40.svg", "assets/flows/light/logo-slice.svg", "assets/flows/light/status-error-16.svg", "assets/flows/light/status-failed-48.svg", "assets/flows/light/status-pending-16.svg", "assets/flows/light/status-pending-48.svg", "assets/hosts/bhim_dark.png", "assets/hosts/bhim_white.png", "assets/hosts/navi_dark.png", "assets/hosts/navi_logo.png", "assets/hosts/paytm_dark.svg", "assets/hosts/paytm_logo.svg", "assets/hosts/phonepe_dark.svg", "assets/hosts/phonepe_logo.svg", "assets/light/imgDevicesMobilePhone.svg", "assets/light/imgDocumentsContacts.svg", "assets/light/imgDot.svg", "assets/light/imgG102.svg", "assets/light/imgG106.svg", "assets/light/imgG110.svg", "assets/light/imgG114.svg", "assets/light/imgG118.svg", "assets/light/imgG122.svg", "assets/light/imgG126.svg", "assets/light/imgG130.svg", "assets/light/imgG134.svg", "assets/light/imgG138.svg", "assets/light/imgG142.svg", "assets/light/imgG30.svg", "assets/light/imgG34.svg", "assets/light/imgG38.svg", "assets/light/imgG42.svg", "assets/light/imgG50.svg", "assets/light/imgG54.svg", "assets/light/imgG58.svg", "assets/light/imgG62.svg", "assets/light/imgG66.svg", "assets/light/imgG70.svg", "assets/light/imgG74.svg", "assets/light/imgG78.svg", "assets/light/imgG82.svg", "assets/light/imgG86.svg", "assets/light/imgG90.svg", "assets/light/imgG94.svg", "assets/light/imgG98.svg", "assets/light/imgGeneralPrivacy.svg", "assets/light/imgGeneralShield.svg", "assets/light/imgGeneralTapToPay.svg", "assets/light/imgGroup.svg", "assets/light/imgIcon.svg", "assets/light/imgIcon1.svg", "assets/light/imgIcon2.svg", "assets/light/imgIcon3.svg", "assets/light/imgImage.svg", "assets/light/imgImage1.svg", "assets/light/imgInterfaceChevron.svg", "assets/light/imgLine1.svg", "assets/light/imgLogo.svg", "assets/light/imgLogos.svg", "assets/light/imgMessagingMessage.svg", "assets/light/imgMessagingMessage1.svg", "assets/light/imgSlice.svg", "assets/light/imgStatusPro.svg", "assets/light/imgTypeCentre.svg", "assets/light/imgVector.svg"];
+const ASSETS=["assets/dark/imgDevicesMobilePhone.svg", "assets/dark/imgDocumentsContacts.svg", "assets/dark/imgDot.svg", "assets/dark/imgG102.svg", "assets/dark/imgG106.svg", "assets/dark/imgG110.svg", "assets/dark/imgG114.svg", "assets/dark/imgG118.svg", "assets/dark/imgG122.svg", "assets/dark/imgG126.svg", "assets/dark/imgG130.svg", "assets/dark/imgG134.svg", "assets/dark/imgG138.svg", "assets/dark/imgG142.svg", "assets/dark/imgG30.svg", "assets/dark/imgG34.svg", "assets/dark/imgG38.svg", "assets/dark/imgG42.svg", "assets/dark/imgG50.svg", "assets/dark/imgG54.svg", "assets/dark/imgG58.svg", "assets/dark/imgG62.svg", "assets/dark/imgG66.svg", "assets/dark/imgG70.svg", "assets/dark/imgG74.svg", "assets/dark/imgG78.svg", "assets/dark/imgG82.svg", "assets/dark/imgG86.svg", "assets/dark/imgG90.svg", "assets/dark/imgG94.svg", "assets/dark/imgG98.svg", "assets/dark/imgGeneralPrivacy.svg", "assets/dark/imgGeneralShield.svg", "assets/dark/imgGeneralTapToPay.svg", "assets/dark/imgGroup.svg", "assets/dark/imgIcon.svg", "assets/dark/imgIcon1.svg", "assets/dark/imgIcon2.svg", "assets/dark/imgIcon3.svg", "assets/dark/imgImage.svg", "assets/dark/imgImage1.svg", "assets/dark/imgInterfaceAlign.svg", "assets/dark/imgInterfaceChevron.svg", "assets/dark/imgLine1.svg", "assets/dark/imgLogo.svg", "assets/dark/imgLogos.svg", "assets/dark/imgMessagingMessage.svg", "assets/dark/imgMessagingMessage1.svg", "assets/dark/imgSlice.svg", "assets/dark/imgStatusPro.svg", "assets/dark/imgVector.svg", "assets/flows/dark/app-amazonpay.png", "assets/flows/dark/app-cred.png", "assets/flows/dark/app-gpay-40.png", "assets/flows/dark/app-gpay.png", "assets/flows/dark/app-navi.png", "assets/flows/dark/app-phonepe.png", "assets/flows/dark/arrow-in.svg", "assets/flows/dark/arrow-out.svg", "assets/flows/dark/back.svg", "assets/flows/dark/bank-transfer-20.svg", "assets/flows/dark/bank-transfer.svg", "assets/flows/dark/brand-apple.jpg", "assets/flows/dark/brand-groww.png", "assets/flows/dark/brand-hotstar.jpg", "assets/flows/dark/brand-netflix.png", "assets/flows/dark/brand-spotify.png", "assets/flows/dark/check-36.svg", "assets/flows/dark/check-off.svg", "assets/flows/dark/check-on.svg", "assets/flows/dark/dot.svg", "assets/flows/dark/filter.svg", "assets/flows/dark/logo-blue.svg", "assets/flows/dark/logo-hdfc.svg", "assets/flows/dark/logo-hsbc.svg", "assets/flows/dark/logo-karnataka.svg", "assets/flows/dark/logo-slice-40.svg", "assets/flows/dark/logo-slice.svg", "assets/flows/dark/status-error-16.svg", "assets/flows/dark/status-failed-48.svg", "assets/flows/dark/status-pending-16.svg", "assets/flows/dark/status-pending-48.svg", "assets/flows/light/app-amazonpay.png", "assets/flows/light/app-cred.png", "assets/flows/light/app-gpay-40.png", "assets/flows/light/app-gpay.png", "assets/flows/light/app-navi.png", "assets/flows/light/app-phonepe.png", "assets/flows/light/arrow-in.svg", "assets/flows/light/arrow-out.svg", "assets/flows/light/back.svg", "assets/flows/light/bank-transfer-20.svg", "assets/flows/light/bank-transfer.svg", "assets/flows/light/brand-apple.jpg", "assets/flows/light/brand-groww.png", "assets/flows/light/brand-hotstar.jpg", "assets/flows/light/brand-netflix.png", "assets/flows/light/brand-spotify.png", "assets/flows/light/check-36.svg", "assets/flows/light/check-off.svg", "assets/flows/light/check-on.svg", "assets/flows/light/dot.svg", "assets/flows/light/filter.svg", "assets/flows/light/logo-blue.svg", "assets/flows/light/logo-hdfc.svg", "assets/flows/light/logo-hsbc.svg", "assets/flows/light/logo-karnataka.svg", "assets/flows/light/logo-slice-40.svg", "assets/flows/light/logo-slice.svg", "assets/flows/light/status-error-16.svg", "assets/flows/light/status-failed-48.svg", "assets/flows/light/status-pending-16.svg", "assets/flows/light/status-pending-48.svg", "assets/hosts/bhim_dark.png", "assets/hosts/bhim_white.png", "assets/hosts/navi_dark.png", "assets/hosts/navi_logo.png", "assets/hosts/paytm_dark.svg", "assets/hosts/paytm_logo.svg", "assets/hosts/phonepe_dark.svg", "assets/hosts/phonepe_logo.svg", "assets/light/imgDevicesMobilePhone.svg", "assets/light/imgDocumentsContacts.svg", "assets/light/imgDot.svg", "assets/light/imgG102.svg", "assets/light/imgG106.svg", "assets/light/imgG110.svg", "assets/light/imgG114.svg", "assets/light/imgG118.svg", "assets/light/imgG122.svg", "assets/light/imgG126.svg", "assets/light/imgG130.svg", "assets/light/imgG134.svg", "assets/light/imgG138.svg", "assets/light/imgG142.svg", "assets/light/imgG30.svg", "assets/light/imgG34.svg", "assets/light/imgG38.svg", "assets/light/imgG42.svg", "assets/light/imgG50.svg", "assets/light/imgG54.svg", "assets/light/imgG58.svg", "assets/light/imgG62.svg", "assets/light/imgG66.svg", "assets/light/imgG70.svg", "assets/light/imgG74.svg", "assets/light/imgG78.svg", "assets/light/imgG82.svg", "assets/light/imgG86.svg", "assets/light/imgG90.svg", "assets/light/imgG94.svg", "assets/light/imgG98.svg", "assets/light/imgGeneralPrivacy.svg", "assets/light/imgGeneralShield.svg", "assets/light/imgGeneralTapToPay.svg", "assets/light/imgGroup.svg", "assets/light/imgIcon.svg", "assets/light/imgIcon1.svg", "assets/light/imgIcon2.svg", "assets/light/imgIcon3.svg", "assets/light/imgImage.svg", "assets/light/imgImage1.svg", "assets/light/imgInterfaceChevron.svg", "assets/light/imgLine1.svg", "assets/light/imgLogo.svg", "assets/light/imgLogos.svg", "assets/light/imgMessagingMessage.svg", "assets/light/imgMessagingMessage1.svg", "assets/light/imgSlice.svg", "assets/light/imgStatusPro.svg", "assets/light/imgTypeCentre.svg", "assets/light/imgVector.svg", "assets/verify/actions.svg", "assets/verify/search.svg", "assets/verify/tap-to-pay.svg"];
 const UPI={"p": [["89.98% 95.37% 0.13% 0", "imgG30"], ["89.6% 90.15% 0.01% 4.53%", "imgG34"], ["89.98% 88.31% 0.39% 9.79%", "imgG38"], ["89.98% 84.62% 0.39% 11.64%", "imgG42"], ["89.98% 83.02% 0.39% 15.07%", "imgG38"], ["89.98% 79.33% 0.39% 16.92%", "imgG50"], ["89.98% 74.98% 0.39% 20.39%", "imgG54"], ["89.98% 69.15% 0.39% 27.19%", "imgG58"], ["89.6% 65.81% 0.39% 29.67%", "imgG62"], ["89.98% 61.22% 0.39% 34.85%", "imgG66"], ["89.57% 56.77% 0 37.69%", "imgG70"], ["89.98% 52.48% 0.39% 43.77%", "imgG74"], ["89.6% 47.44% 0.01% 47.24%", "imgG78"], ["89.98% 43.63% 0.39% 52.98%", "imgG82"], ["89.76% 40.61% 0.13% 55.76%", "imgG86"], ["89.98% 36.73% 0.39% 61.37%", "imgG90"], ["89.6% 31.47% 0.01% 63.21%", "imgG94"], ["89.98% 27.66% 0.39% 68.95%", "imgG98"], ["89.98% 24.48% 0.39% 71.77%", "imgG102"], ["89.98% 21.21% 0.39% 75.25%", "imgG106"], ["89.98% 17.35% 0.39% 78.9%", "imgG110"], ["89.6% 14.03% 0.39% 81.46%", "imgG114"], ["89.75% 8.86% 0.13% 86.58%", "imgG118"], ["89.98% 5.27% 0.39% 90.98%", "imgG122"], ["28.92% 15.6% 18.41% 71.94%", "imgG126"], ["29.08% 25.22% 18.18% 36.85%", "imgG130"], ["29.07% 59.39% 18.16% 2.64%", "imgG134"], ["29.01% 0 18.18% 86.13%", "imgG138"], ["29.01% 4.63% 18.18% 81.49%", "imgG142"]], "g": ["0 12.81% 82.42% 13.33%", "imgGroup"]};
 const HOSTS=[
  {k:'slice',n:'slice'},{k:'paytm',n:'Paytm'},{k:'phonepe',n:'PhonePe'},{k:'navi',n:'Navi'},{k:'bhim',n:'BHIM'}];
@@ -588,7 +696,7 @@ const manage=m=>`<div class="man"><div class="shd">Manage</div><div>
   <button class="mr"><span class="ma or"><div><i></i><img src="${A(m,'imgMessagingMessage1')}" alt=""></div></span><span>My complaints</span><span class="ch"><img src="${A(m,'imgInterfaceChevron')}" alt=""></span></button>
   <button class="mr"><span class="ma bl"><div><i></i><img src="${A(m,'imgGeneralShield')}" alt=""></div></span><span>UPI safety tips</span><span class="ch"><img src="${A(m,'imgInterfaceChevron')}" alt=""></span></button></div></div>`;
 const ACTS=[['imgDocumentsContacts','Verify<br>payee'],['imgMessagingMessage','Raise<br>complaint'],['imgDevicesMobilePhone','UPI<br>number'],['imgGeneralPrivacy','Safety<br>switch']];
-const acts=m=>`<div class="acts">${ACTS.map(a=>`<button class="act"><span class="c"><img src="${A(m,a[0])}" alt=""></span><span>${a[1]}</span></button>`).join('')}</div>`;
+const acts=m=>`<div class="acts">${ACTS.map((a,i)=>`<button class="act${i===0?' vf':''}"><span class="c"><img src="${A(m,a[0])}" alt=""></span><span>${a[1]}</span></button>`).join('')}</div>`;
 
 function phone(h,m,v){
   const top=`<div class="grad"></div>
@@ -657,7 +765,7 @@ function txRowF(t,i,m){
    <span class="f-v"><b class="${pos?'pos':''}">${t.v}</b>${t.st==='failed'?'<em>Failed</em>':t.st==='pending'?'<em>Pending</em>':mark(t.mk,m)}</span></button>`;
 }
 function flow(s,m){
-  const inner=s==='txn'?txnScreen(m):s==='spends'?spendsScreen(m):autopayScreen(m);
+  const inner=s==='txn'?txnScreen(m):s==='spends'?spendsScreen(m):s==='verify'?verifyScreen(m):autopayScreen(m);
   return `<div class="ph scr f-${s} h-${st.h} ${m==='dark'?'dk':''}">${inner}</div>`;
 }
 
@@ -762,6 +870,7 @@ function applyFilters(){
 }
 function sheetAction(b){
   const a=b.dataset.act;
+  if(vpSheetAction(a)) return;
   if(a==='fclear'){ fDraft={}; redrawFilter(); return; }
   if(a==='fapply'){ FSEL=JSON.parse(JSON.stringify(fDraft)); applyFilters(); }
   closeFlowSheet();
@@ -940,6 +1049,171 @@ function spInsights(){
    <div class="f-bg"><div class="f-btns"><button class="f-btn p" data-act="done">Done</button></div></div>`;
 }
 
+/* ---------- Verify payee: one screen for both NPCI options — scan a QR, or type a UPI ID / mobile number ---------- */
+/* icons: slice DLS 2.0 (Objects/Flash, General/Gallery, Status/Verified), fill = currentColor; search icon from the Figma wireframe */
+const VPI={
+ torch:'<path d="M17.58 2.22C16.49 2.11 14.71 2 12.01 2c-2.71 0-4.49.11-5.58.22C5.59 2.31 5 2.99 5 3.82v1.95c0 .2.18.34.38.31.86-.13 2.87-.34 6.61-.34 3.74 0 5.76.22 6.62.34.2.03.38-.12.39-.31V3.81c0-.83-.59-1.52-1.43-1.6Z"/><path d="M5.41 7.77c.68 1.45 2.45 2.79 2.45 2.79.16 3.33.42 8.05.56 9.83.05.71.55 1.31 1.29 1.44.58.09 1.36.17 2.31.17.95 0 1.73-.08 2.31-.17.73-.11 1.24-.71 1.29-1.43.15-1.79.41-6.5.56-9.83 0 0 2.08-2.18 2.45-2.78.04-.06 0-.14-.07-.15-.66-.11-2.55-.35-6.52-.35-3.97 0-5.86.24-6.52.35-.08.01-.11.08-.09.14Zm7.39 5.86v1.69c0 .42-.36.76-.79.76-.44 0-.8-.34-.8-.76v-1.69c0-.42.36-.77.8-.77.43 0 .79.35.79.77Z"/>',
+ gallery:'<path d="M15.39 8.31a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M16.97 4A5.03 5.03 0 0 1 22 9.03v5.94A5.03 5.03 0 0 1 16.97 20H7.03A5.03 5.03 0 0 1 2 14.97V9.03A5.03 5.03 0 0 1 7.03 4h9.94Zm-7.12 8.93a1.15 1.15 0 0 0-1.7-.23l-3.51 3.05a2.52 2.52 0 0 0 2.39 1.73h5.91l-3.09-4.55ZM7.03 6.52a2.52 2.52 0 0 0-2.52 2.51v3.51l1.99-1.73a3.6 3.6 0 0 1 5.43.72l4.04 5.95h1a2.52 2.52 0 0 0 2.52-2.51V9.03a2.52 2.52 0 0 0-2.52-2.51H7.03Z"/>',
+ search:'<path d="M17.94 16.06l-3.4-3.4a7.04 7.04 0 0 0 1.21-3.95A7.04 7.04 0 0 0 8.71 1.67a7.04 7.04 0 1 0 0 14.08c1.47 0 2.83-.44 3.95-1.21l3.4 3.4c.25.26.6.39.94.39.34 0 .68-.13.94-.39.52-.52.52-1.36 0-1.88ZM4.17 8.71a4.54 4.54 0 1 1 9.08 0 4.54 4.54 0 0 1-9.08 0Z"/>',
+ cross:'<path d="M13.89 12l4.72-4.72a1.34 1.34 0 1 0-1.89-1.89L12 10.11 7.28 5.4a1.34 1.34 0 0 0-1.88 1.88L10.1 12l-4.7 4.71a1.34 1.34 0 1 0 1.88 1.89L12 13.89l4.72 4.72a1.34 1.34 0 0 0 1.88 0c.53-.53.53-1.37 0-1.89L13.89 12Z"/>',
+ verified:'<path d="M12 21.99C6.49 21.99 2 17.51 2 11.99 2 6.47 6.49 2 12 2a1.24 1.24 0 0 1 0 2.47A7.53 7.53 0 1 0 19.53 12a1.24 1.24 0 0 1 2.47 0c0 1.34-.26 2.63-.77 3.85A9.98 9.98 0 0 1 12 22v-.01Z"/><path d="M12 14.5c-.28 0-.55-.09-.78-.29L8.53 12a1.24 1.24 0 0 1 1.57-1.91l1.8 1.48 5.62-5.81a1.24 1.24 0 0 1 1.78 1.72l-6.41 6.64c-.24.25-.56.37-.89.37v.01Z"/>',
+};
+const vpIcon=(k,vb=24)=>`<svg viewBox="0 0 ${vb} ${vb}" fill="currentColor" aria-hidden="true">${VPI[k]}</svg>`;
+
+/* mock NPCI directory for the prototype. Anything with "fake" / "test", or 9999999999, comes back "not found". */
+const VPDIR={
+ 'neha.rao@okhdfcbank':['Neha Rao','HDFC Bank'], '9876543210':['Kabir Shah','ICICI Bank'],
+ 'bluetokai@ybl':['Blue Tokai Coffee Roasters','Yes Bank'], 'meera.iyer@oksbi':['Meera Iyer','State Bank of India'],
+};
+const VPNAMES=['Rahul Verma','Ananya Singh','Arjun Mehta','Priya Nair','Rohan Gupta','Sneha Kulkarni'];
+const VPBANKS=['HDFC Bank','ICICI Bank','State Bank of India','Axis Bank','Kotak Mahindra Bank','slice small finance bank'];
+const vpClean=v=>v.trim().replace(/\s+/g,'').replace(/^\+?91(?=[6-9]\d{9}$)/,'');
+const vpKind=v=>/^[6-9]\d{9}$/.test(v)?'mobile':/^[a-z0-9._-]{2,256}@[a-z][a-z0-9]{1,63}$/i.test(v)?'upi':'';
+function vpLookup(raw){
+  const v=vpClean(raw).toLowerCase();
+  if(/fake|test/.test(v)||v==='9999999999') return null;
+  if(VPDIR[v]) return {id:v,name:VPDIR[v][0],bank:VPDIR[v][1]};
+  const h=[...v].reduce((a,c)=>a+c.charCodeAt(0),0);
+  let name=v.includes('@')?v.split('@')[0].replace(/\d+/g,'').split(/[._-]+/).filter(w=>w.length>1).map(w=>w[0].toUpperCase()+w.slice(1)).join(' '):'';
+  if(!name) name=VPNAMES[h%VPNAMES.length];
+  return {id:v,name,bank:VPBANKS[h%VPBANKS.length]};
+}
+const vpInit=n=>n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+function verifyScreen(m){
+  return `<div class="vp-cam"><video playsinline muted></video><div class="vp-fake"></div></div>
+  ${fTop('dark')}
+  <div class="vp-hd"><b>Verify payee</b><span>Scan a QR or enter a UPI ID</span></div>
+  <div class="vp" >
+   <div class="vp-cut"><i class="vp-c tl"></i><i class="vp-c tr"></i><i class="vp-c bl"></i><i class="vp-c br"></i><i class="vp-line"></i><p class="vp-off" hidden>Camera is off. Enter a UPI ID or mobile number below.</p></div>
+   <div class="vp-acts">
+    <button class="vp-a" data-vp="torch" aria-pressed="false"><span>${vpIcon('torch')}</span>Torch</button>
+    <button class="vp-a" data-vp="zoom"><span><b>1x</b></span>Zoom</button>
+    <button class="vp-a" data-vp="gallery"><span>${vpIcon('gallery')}</span>Gallery</button>
+    <input type="file" accept="image/*" hidden>
+   </div>
+   <div class="vp-dim"></div>
+   <div class="vp-bot">
+    <p class="vp-help" aria-live="polite">UPI ID like name@bank, or a 10-digit mobile number</p>
+    <form class="vp-bar" autocomplete="off">
+     <span class="vp-si">${vpIcon('search',20)}</span>
+     <input type="text" inputmode="email" enterkeyhint="go" autocapitalize="off" spellcheck="false" placeholder="UPI ID or mobile number" aria-label="UPI ID or mobile number">
+     <button type="button" class="vp-x" aria-label="Clear" hidden>${vpIcon('cross')}</button>
+     <button type="submit" class="vp-go" disabled>Verify</button>
+    </form>
+    <div class="vp-pw" aria-label="Powered by UPI">${upi('dark')}</div>
+   </div>
+   <div class="vp-toast" role="status"></div>
+   <div class="vp-kb" aria-hidden="true">${['1234567890','qwertyuiop','asdfghjkl','zxcvbnm.⌫','@ _'].map(r=>`<div>${(r==='@ _'?['@','space','done']:[...r]).map(k=>`<i data-k="${k}" class="${k.length>1||k==='⌫'?'w '+(k==='done'?'d':k==='space'?'s':''):''}">${k==='space'?'space':k==='done'?'done':k}</i>`).join('')}</div>`).join('')}</div>
+  </div>`;
+}
+
+/* ---------- live behaviour ---------- */
+let VP=null;
+function vpStop(){ if(!VP) return; clearInterval(VP.scanT); VP.stream?.getTracks().forEach(t=>t.stop()); vpVV(false); VP=null; }
+function vpToast(msg){ const t=VP?.root.querySelector('.vp-toast'); if(!t) return; t.textContent=msg; t.classList.add('on'); clearTimeout(VP.toastT); VP.toastT=setTimeout(()=>t.classList.remove('on'),2400); }
+
+function vpMount(root){
+  vpStop();
+  VP={root,zoom:1,torch:false,stream:null,track:null,typing:false,busy:false};
+  const inp=root.querySelector('.vp-bar input'), go=root.querySelector('.vp-go'), clr=root.querySelector('.vp-x'), help=root.querySelector('.vp-help'), vpEl=root.querySelector('.vp');
+  const refresh=()=>{ const v=vpClean(inp.value), ok=!!vpKind(v); go.disabled=!ok||VP.busy; clr.hidden=!inp.value;
+    const bad=!ok&&v.length>=10&&(v.includes('@')?/@.+/.test(v)&&!/@[a-z]/i.test(v.split('@')[1]):/^\d+$/.test(v)?v.length!==10||!/^[6-9]/.test(v):false);
+    help.classList.toggle('err',bad);
+    help.textContent=bad?(/^\d+$/.test(v)?'Mobile numbers have 10 digits and start with 6, 7, 8 or 9':'That doesn’t look like a UPI ID'):ok?'Looks right. Tap Verify to check the name':'UPI ID like name@bank, or a 10-digit mobile number'; };
+  /* typing mode: scanner steps back, bar rides up above the keyboard */
+  const enter=()=>{ if(VP.typing) return; VP.typing=true; vpEl.classList.add('typing'); root.classList.add('vp-typing'); vpVV(true); vpLift(); };
+  const leave=()=>{ if(!VP.typing) return; VP.typing=false; vpEl.classList.remove('typing'); root.classList.remove('vp-typing'); vpVV(false);  inp.blur(); };
+  VP.enter=enter; VP.leave=leave; VP.inp=inp; VP.refresh=refresh;
+  root.querySelector('.f-back').addEventListener('click',e=>{ if(VP?.typing){ e.stopPropagation(); leave(); } });
+  root.addEventListener('scroll',()=>{ if(root.scrollTop) root.scrollTop=0; });
+  inp.addEventListener('focus',enter);
+  root.querySelector('.vp-bar').addEventListener('click',e=>{ if(e.target.closest('.vp-go,.vp-x')) return; enter(); inp.focus({preventScroll:true}); });
+  inp.addEventListener('input',refresh);
+  root.querySelector('.vp-dim').addEventListener('click',leave);
+  clr.addEventListener('pointerdown',e=>e.preventDefault());
+  clr.addEventListener('click',()=>{ inp.value=''; refresh(); inp.focus(); });
+  root.querySelector('.vp-bar').addEventListener('submit',e=>{ e.preventDefault(); if(!go.disabled) vpVerify(vpClean(inp.value),'typed'); });
+  /* desktop frame: an on-screen keyboard stands in for the phone's own */
+  root.querySelector('.vp-kb').addEventListener('pointerdown',e=>{ const k=e.target.closest('i'); e.preventDefault(); if(!k) return; k.classList.add('dn'); setTimeout(()=>k.classList.remove('dn'),120);
+    const c=k.dataset.k; if(c==='done'){ if(!go.disabled) vpVerify(vpClean(inp.value),'typed'); else leave(); return; }
+    inp.value=c==='⌫'?inp.value.slice(0,-1):inp.value+(c==='space'?' ':c); refresh(); });
+  /* scanner controls */
+  const file=root.querySelector('.vp-acts input');
+  root.querySelector('.vp-acts').addEventListener('click',e=>{ const b=e.target.closest('[data-vp]'); if(!b) return; const k=b.dataset.vp;
+    if(k==='torch'){ VP.torch=!VP.torch; b.setAttribute('aria-pressed',VP.torch); b.classList.toggle('on',VP.torch);
+      const cap=VP.track?.getCapabilities?.(); if(cap?.torch) VP.track.applyConstraints({advanced:[{torch:VP.torch}]}).catch(()=>{});
+      else if(VP.stream&&VP.torch) vpToast('This camera has no torch'); }
+    if(k==='zoom'){ VP.zoom=VP.zoom===1?2:1; b.querySelector('b').textContent=VP.zoom+'x';
+      const cap=VP.track?.getCapabilities?.(); if(cap?.zoom){ VP.track.applyConstraints({advanced:[{zoom:Math.min(cap.zoom.max,cap.zoom.min*VP.zoom)}]}).catch(()=>{}); root.querySelector('.vp-cam').style.setProperty('--zm',1); }
+      else root.querySelector('.vp-cam').style.setProperty('--zm',VP.zoom); }
+    if(k==='gallery') file.click(); });
+  file.addEventListener('change',async()=>{ const f=file.files[0]; file.value=''; if(!f) return;
+    if(!('BarcodeDetector' in window)) return vpToast('Can’t read QR codes from photos on this device');
+    try{ const bm=await createImageBitmap(f), r=await new BarcodeDetector({formats:['qr_code']}).detect(bm); if(!r.length) return vpToast('No QR code found in this photo'); vpQR(r[0].rawValue); }
+    catch(_){ vpToast('Couldn’t read that photo'); } });
+  refresh(); vpCamera(root);
+}
+
+/* keyboard height in frame pixels: visualViewport on phones, the on-screen keyboard in the desktop frame */
+function vpLift(){ if(!VP?.typing) return; const z=parseFloat(getComputedStyle(root).getPropertyValue('--z'))||1;
+  let kb; if(root.classList.contains('mob')){ const vv=visualViewport; kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop)/z:0; } else kb=VP.root.querySelector('.vp-kb').offsetHeight;
+  VP.root.querySelector('.vp').style.setProperty('--kb',kb+'px'); }
+function vpVV(on){ const vv=window.visualViewport; if(!vv) return; vv[on?'addEventListener':'removeEventListener']('resize',vpLift); vv[on?'addEventListener':'removeEventListener']('scroll',vpLift); }
+
+async function vpCamera(root){
+  const off=root.querySelector('.vp-off');
+  if(!root.ownerDocument.documentElement.classList.contains('mob')||!navigator.mediaDevices?.getUserMedia){ return; }
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
+    if(!VP||VP.root!==root){ s.getTracks().forEach(t=>t.stop()); return; }
+    VP.stream=s; VP.track=s.getVideoTracks()[0];
+    const v=root.querySelector('.vp-cam video'); v.srcObject=s; await v.play().catch(()=>{}); root.querySelector('.vp-cam').classList.add('live');
+    if('BarcodeDetector' in window){ const det=new BarcodeDetector({formats:['qr_code']});
+      VP.scanT=setInterval(async()=>{ if(!VP||VP.typing||VP.busy||fsheet||v.readyState<2) return;
+        try{ const r=await det.detect(v); if(r.length) vpQR(r[0].rawValue); }catch(_){} },350); }
+  }catch(_){ off.hidden=false; }
+}
+
+/* a scanned code: UPI QRs carry upi://pay?pa=<id>&pn=<name> */
+function vpQR(raw){
+  if(!VP||VP.busy) return;
+  let pa='',pn='';
+  try{ if(/^upi:/i.test(raw)){ const u=new URL(raw.replace(/^upi:\/\//i,'https://x/')); pa=u.searchParams.get('pa')||''; pn=u.searchParams.get('pn')||''; } }catch(_){}
+  if(!pa) return vpToast('This isn’t a UPI QR code');
+  if(navigator.userActivation?.hasBeenActive) navigator.vibrate?.(30);
+  VP.root.querySelector('.vp-cut').classList.add('hit');
+  setTimeout(()=>VP?.root.querySelector('.vp-cut').classList.remove('hit'),700);
+  vpVerify(pa,'qr',pn);
+}
+
+function vpVerify(id,src,qrName){
+  if(!VP||VP.busy) return;
+  VP.busy=true; const go=VP.root.querySelector('.vp-go'); go.classList.add('ld'); go.disabled=true;
+  setTimeout(()=>{ if(!VP) return; VP.busy=false; go.classList.remove('ld'); VP.refresh();
+    const r=vpLookup(id); if(r&&qrName&&!VPDIR[r.id]) r.name=decodeURIComponent(qrName);
+    VP.leave(); VP.last={id,src}; openFlowSheet(vpSheet(r,id,src)); }, 900);
+}
+
+function vpSheet(r,id,src){
+  if(!r) return `<div class="f-sb"><div class="vp-res"><img class="vp-st" src="${FA(st.m,'status-failed-48.svg')}" alt="">
+     <h2>No payee found</h2><p>${id}</p><span class="vp-note">This ${vpKind(id)==='mobile'?'mobile number':'UPI ID'} isn’t linked to any bank account. Check it with the person before you pay.</span></div></div>
+   <div class="f-bg"><div class="f-btns"><button class="f-btn p" data-act="vpretry">Try again</button></div></div>`;
+  return `<div class="f-sb"><div class="vp-res">
+    <span class="vp-av">${vpInit(r.name)}</span>
+    <span class="vp-ok">${vpIcon('verified')}Verified payee</span>
+    <h2>${r.name}</h2><p>${id}</p>
+    <div class="vp-rows"><div><span>Name as per bank</span><b>${r.name}</b></div><div><span>Bank</span><b>${r.bank}</b></div><div><span>Checked by</span><b>${src==='qr'?'Scanning QR':'UPI ID'} · NPCI</b></div></div>
+    <span class="vp-note">Make sure this is the person you want to pay.</span></div></div>
+   <div class="f-bg"><div class="f-btns two"><button class="f-btn o" data-act="vpagain">Verify another</button><button class="f-btn p" data-act="vpdone">Done</button></div></div>`;
+}
+/* sheet buttons */
+function vpSheetAction(a){
+  if(a==='vpdone'){ closeFlowSheet(); setTimeout(back,60); return true; }
+  if(a==='vpagain'||a==='vpretry'){ closeFlowSheet(); if(a==='vpagain'&&VP){ VP.inp.value=''; VP.refresh(); } setTimeout(()=>VP?.inp.focus(),340); return true; }
+  return false;
+}
+
 /* ---------- Autopay + Transactions: interaction (sheets, back, filters) ---------- */
 let fsheet=null;
 function openFlowSheet(html){
@@ -991,7 +1265,7 @@ function flowsInit(){
 /* ---------- playable app ---------- */
 const TINT={slice:['#FAF3F8','#130611'],paytm:['#F1F8FC','#00101A'],navi:['#F6F3F8','#0D0612'],phonepe:['#F6F2FA','#0D0618'],bhim:['#FCF5EE','#140A03']};
 const CTA={slice:['#D30AD7','#D30AD7'],paytm:['#00B9F1','#00B9F1'],navi:['#7A2E9E','#C08AD8'],phonepe:['#5F259F','#A77BE0'],bhim:['#F47920','#F47920']};
-const OK={h:HOSTS.map(x=>x.k),v:['v1','v2'],m:['light','dark'],s:['home','txn','autopay','spends']};
+const OK={h:HOSTS.map(x=>x.k),v:['v1','v2'],m:['light','dark'],s:['home','txn','autopay','spends','verify']};
 const CALM=matchMedia('(prefers-reduced-motion: reduce)');
 const KEY='myupi-home-state';
 const root=document.documentElement;
@@ -1044,6 +1318,8 @@ function render(){
   fsheet=null;
   if(st.s==='txn'){ if(prev!=='txn') FSEL={}; applyFilters(); }
   if(st.s==='spends') spMount(ph,prev!=='spends');
+  if(prev==='verify'&&st.s!=='verify') vpStop();
+  if(st.s==='verify') vpMount(ph);
   if(prev&&prev!==st.s&&!CALM.matches) ph.classList.add(st.s==='home'?'pop':'push');
   tickTime();
   if(st.s==='home'){
@@ -1086,6 +1362,7 @@ stage.addEventListener('click',e=>{
   if(e.target.closest('.ph .lock')) return openSheet();
   if(st.s!=='home') return;
   if(e.target.closest('.ph .xc.ap')) return go('autopay');
+  if(e.target.closest('.ph .act.vf')) return go('verify');
   if(e.target.closest('.ph .xc[aria-label^="Spends"]')) return go('spends');
   if(e.target.closest('.ph .va, .ph .tx')) return go('txn');
 });
