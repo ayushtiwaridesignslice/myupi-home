@@ -1,10 +1,11 @@
 {
+  "id": "./",
   "name": "MyUPI Home",
   "short_name": "MyUPI",
   "description": "Playable MyUPI Home mock-up in five host apps, light and dark, with and without cards.",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "portrait",
   "background_color": "#FFFFFF",
   "icons": [

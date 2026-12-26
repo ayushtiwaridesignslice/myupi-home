@@ -95,3 +95,8 @@ img{display:block;-webkit-user-drag:none}
 
 /* gesture-bar band: installed app fills the full screen height (iOS otherwise leaves a band it paints with the html colour) */
 @media (display-mode:standalone),(display-mode:fullscreen){html,body{min-height:100vh}}
+
+/* installed full screen: no system status bar, so keep the mock's own bar (real time) instead of pulling the frame up */
+.fs.mob #stage{padding-top:0}
+.fs.mob .ph{margin-top:0}
+.fs.mob .sb .tm,.fs.mob .sb .st{visibility:visible}

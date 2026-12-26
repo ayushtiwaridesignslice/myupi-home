@@ -16,6 +16,12 @@ function readState(){
 }
 let st=readState();
 if(!document.querySelector('.gbar')) document.body.insertAdjacentHTML('beforeend','<div class="gbar" aria-hidden="true"></div>');
+/* installed full screen (as in fingerprint-pay): Android hides its bars, so the bottom shows the app's own white/black;
+   the mock's status bar stands in for the phone's, with the real time */
+const FS=matchMedia('(display-mode: fullscreen)').matches||/[?&]ownbar\b/.test(location.search);
+root.classList.toggle('fs',FS);
+function tickTime(){ if(!FS) return; const d=new Date(), t=d.getHours()%12||12; const el=stage.querySelector('.ph .sb .tm'); if(el) el.textContent=t+':'+String(d.getMinutes()).padStart(2,'0'); }
+if(FS) setInterval(tickTime,10000);
 const isMob=()=>root.clientWidth<600;
 
 function lum(hex){const c=[1,3,5].map(i=>parseInt(hex.substr(i,2),16)/255).map(x=>x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]}
@@ -37,6 +43,7 @@ function paint(){
 function render(){
   stage.querySelector('.ph')?.remove(); stage.querySelector('.foot')?.remove();
   stage.insertAdjacentHTML('beforeend',phone(st.h,st.m,st.v)+'<div class="foot"></div>');
+  tickTime();
   const lk=stage.querySelector('.ph .lock');
   lk.setAttribute('role','button'); lk.tabIndex=0;
   lk.setAttribute('aria-label',`${HOSTS.find(x=>x.k===st.h).n} · MyUPI. Switch app, layout or theme`);
