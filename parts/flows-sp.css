@@ -99,19 +99,50 @@
 @media (prefers-reduced-motion:reduce){.sp-bar,.sp-hatch,.sp-pbar i{transition:none!important}.sp-list.in,.sp-mn span{animation:none!important}}
 .sp-hint{transition:opacity .3s}.sp-hint.bye{opacity:0}
 
-/* ---------- spacing pass (4/8 scale, rows match Transactions/Autopay rhythm) ---------- */
+/* ---------- DLS 2.0 mapping (2026-12-27): every size is a DLS text style, every gap on the 4/8 scale ----------
+   Display/Small 48/56 M -1% · H3 20/24 M · H4 16/20 M · Body Normal 16/24 R · Body Small 14/20 R · Button Small 14/20 M · Caption 12/16 R · Metadata 10/12 R 4% upper
+   Text: primary --t1 (0.9) for the numbers and names, secondary --t2 (0.7) for labels, tertiary --t3 (0.5) for supporting detail */
 .f-spends .sp{padding-bottom:48px}
-.sp-mon{padding-top:8px}
+/* month switcher: H4 */
+.sp-mon{padding:8px 24px 0;gap:8px}
+.sp-mn{font:500 16px/20px Rubik,sans-serif;letter-spacing:.02em;color:var(--t1)}
+/* hero: label Body Small secondary · total Display/Small primary · comparison Body Small tertiary */
 .sp-hero{padding:24px 24px 0;gap:4px}
-.sp-cmp{margin-top:4px}
-.sp-ins{margin-top:24px}
-.sp-read{padding:40px 24px 16px}
-.sp-hint{padding-top:16px}
+.sp-hero p{font:400 14px/20px Rubik,sans-serif;letter-spacing:.02em;color:var(--t2)}
+.sp-tot{font:500 48px/56px Rubik,sans-serif;letter-spacing:-.01em;color:var(--t1)}
+.sp-cmp{margin-top:4px;font:400 14px/20px Rubik,sans-serif;letter-spacing:.02em;color:var(--t3)}
+/* Insights pill: Button Small, 16 side padding (12 on the icon side), 16 icon */
+.sp-ins{margin-top:24px;padding:0 16px 0 12px;gap:8px;font:500 14px/20px Rubik,sans-serif;letter-spacing:.02em}
+/* readout above the bars: H3 primary + Body Small tertiary */
+.sp-read{padding:40px 24px 16px;gap:8px}
+.sp-read b{font:500 20px/24px Rubik,sans-serif;letter-spacing:.02em;color:var(--t1)}
+.sp-read span{font:400 14px/20px Rubik,sans-serif;letter-spacing:.02em;color:var(--t3)}
+/* bars: 24 icons, 16 inset */
+.sp-bar{padding-bottom:16px}
+.sp-ic{width:24px;height:24px}
+.sp-hint{padding:16px 24px 0;font:400 12px/16px Rubik,sans-serif;letter-spacing:.02em;color:var(--t3)}
+/* section headers: Metadata (shared .f-sh) + Button Small action */
 .sp-lh{padding:40px 24px 8px 0}
+.sp-clr{font:500 14px/20px Rubik,sans-serif;letter-spacing:.02em}
+/* category rows: same rhythm as Transactions (16/24 padding, 16 gap, 44 avatar, 4 between lines)
+   name + amount Body Normal primary · subtitle Caption secondary · change Caption tertiary (or the up/down colour) */
 .sp-row{gap:16px;padding:16px 24px}
 .sp-av{width:44px;height:44px}
+.sp-av svg{width:20px;height:20px}
+.sp-av.l{font:500 16px/20px Rubik,sans-serif;letter-spacing:.02em}
 .sp-d,.sp-v{gap:4px}
-.sp-paid{margin:32px 24px 0;padding:24px 0 12px}
-.sp-paid .f-sh,.sp-ps{padding-left:24px;padding-right:24px}
-.sp-pbar{margin:16px 24px 12px}
-.sp-pr{padding:12px 24px}
+.sp-d b,.sp-v b{font:400 16px/24px Rubik,sans-serif;letter-spacing:.02em;color:var(--t1)}
+.sp-d span{font:400 12px/16px Rubik,sans-serif;letter-spacing:.02em;color:var(--t2)}
+.sp-ch{font:400 12px/16px Rubik,sans-serif;letter-spacing:.02em;color:var(--t3)}
+/* How you paid: plain section (cards live on Home only), flush to the 24 page padding */
+.sp-paid{margin:0;padding:40px 0 0;border:0;border-radius:0;background:none}
+.sp-paid .f-sh{padding:0 24px 8px}
+.sp-ps{padding:0 24px;font:400 14px/20px Rubik,sans-serif;letter-spacing:.02em;color:var(--t3)}
+.sp-pbar{height:12px;gap:4px;margin:16px 24px 8px}
+.sp-pr{gap:12px;padding:16px 24px;font:400 16px/24px Rubik,sans-serif;letter-spacing:.02em;color:var(--t1)}
+.sp-pr b{font:400 14px/20px Rubik,sans-serif;letter-spacing:.02em;color:var(--t2)}
+/* Insights sheet: H2 title + 24 icon · Caption tertiary note · H4 point + Body Small secondary detail */
+.sp-it h2 i{width:24px;height:24px}
+.sp-ic2{font:400 12px/16px Rubik,sans-serif;letter-spacing:.02em;color:var(--t3)}
+.sp-ii b{font:500 16px/20px Rubik,sans-serif;letter-spacing:.02em}
+.sp-ii span{font:400 14px/20px Rubik,sans-serif;letter-spacing:.02em;color:var(--t2)}
