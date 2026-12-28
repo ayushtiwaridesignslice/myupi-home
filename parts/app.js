@@ -1,7 +1,7 @@
 /* ---------- playable app ---------- */
 const TINT={slice:['#FAF3F8','#130611'],paytm:['#F1F8FC','#00101A'],navi:['#F6F3F8','#0D0612'],phonepe:['#F6F2FA','#0D0618'],bhim:['#FCF5EE','#140A03']};
 const CTA={slice:['#D30AD7','#D30AD7'],paytm:['#00B9F1','#00B9F1'],navi:['#7A2E9E','#C08AD8'],phonepe:['#5F259F','#A77BE0'],bhim:['#F47920','#F47920']};
-const OK={h:HOSTS.map(x=>x.k),v:['v1','v2'],m:['light','dark'],s:['home','txn','autopay','spends','verify']};
+const OK={h:HOSTS.map(x=>x.k),v:['v1','v2'],m:['light','dark'],s:['home','txn','autopay','spends','verify','safety','sotp']};
 const CALM=matchMedia('(prefers-reduced-motion: reduce)');
 const KEY='myupi-home-state';
 const root=document.documentElement;
@@ -19,6 +19,7 @@ function readState(){
 }
 const hashFor=o=>`#${o.h}/${o.v}/${o.m}${o.s&&o.s!=='home'?'/'+o.s:''}`;
 let st=readState();
+if(st.s==='sotp') st.s='safety'; /* the OTP step needs the accounts picked this session */
 if(!document.querySelector('.gbar')) document.body.insertAdjacentHTML('beforeend','<div class="gbar" aria-hidden="true"></div>');
 /* installed full screen (as in fingerprint-pay): Android hides its bars, so the bottom shows the app's own white/black;
    the mock's status bar stands in for the phone's, with the real time */
@@ -56,7 +57,10 @@ function render(){
   if(st.s==='spends') spMount(ph,prev!=='spends');
   if(prev==='verify'&&st.s!=='verify') vpStop();
   if(st.s==='verify') vpMount(ph);
-  if(prev&&prev!==st.s&&!CALM.matches) ph.classList.add(st.s==='home'?'pop':'push');
+  if(prev==='sotp'&&st.s!=='sotp') ssStop();
+  if(st.s==='safety') ssMount(ph);
+  if(st.s==='sotp') ssOtpMount(ph);
+  if(prev&&prev!==st.s&&!CALM.matches) ph.classList.add(st.s==='home'||(prev==='sotp'&&st.s==='safety')?'pop':'push');
   tickTime();
   if(st.s==='home'){
     const lk=ph.querySelector('.lock');
@@ -99,6 +103,7 @@ stage.addEventListener('click',e=>{
   if(st.s!=='home') return;
   if(e.target.closest('.ph .xc.ap')) return go('autopay');
   if(e.target.closest('.ph .act.vf')) return go('verify');
+  if(e.target.closest('.ph .act.ss')) return go('safety');
   if(e.target.closest('.ph .xc[aria-label^="Spends"]')) return go('spends');
   if(e.target.closest('.ph .va, .ph .tx')) return go('txn');
 });

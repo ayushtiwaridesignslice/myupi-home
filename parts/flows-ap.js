@@ -73,6 +73,7 @@ function applyFilters(){
 function sheetAction(b){
   const a=b.dataset.act;
   if(vpSheetAction(a)) return;
+  if(ssSheetAction(b)) return;
   if(a==='fclear'){ fDraft={}; redrawFilter(); return; }
   if(a==='fapply'){ FSEL=JSON.parse(JSON.stringify(fDraft)); applyFilters(); }
   closeFlowSheet();

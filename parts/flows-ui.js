@@ -38,7 +38,7 @@ function flowsInit(){
   addEventListener('keydown',e=>{ if(e.key==='Escape'&&fsheet) closeFlowSheet(); });
   /* drag a sheet down to close */
   let y0=null,dy=0,t0=0,el=null;
-  stage.addEventListener('pointerdown',e=>{ const sh=e.target.closest('.f-sheet'); if(!sh||e.target.closest('button,.fl-list')) return;
+  stage.addEventListener('pointerdown',e=>{ const sh=e.target.closest('.f-sheet'); if(!sh||e.target.closest('button,.fl-list,.ss-sc')) return;
     el=sh; y0=e.clientY; dy=0; t0=performance.now(); sh.classList.add('drag'); sh.setPointerCapture(e.pointerId); });
   stage.addEventListener('pointermove',e=>{ if(y0===null) return; dy=Math.max(0,(e.clientY-y0)/(parseFloat(getComputedStyle(root).getPropertyValue('--z'))||1)); el.style.transform=`translateY(${dy}px)`; });
   const end=()=>{ if(y0===null) return; el.classList.remove('drag'); const v=dy/Math.max(1,performance.now()-t0); y0=null;
