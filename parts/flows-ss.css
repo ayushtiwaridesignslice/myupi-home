@@ -35,9 +35,11 @@
 .ss-ftx.nudge{animation:ss-nudge .36s cubic-bezier(.36,.07,.19,.97)}
 @keyframes ss-nudge{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 .ss-ft .f-btn{flex:none;width:100%}
-/* DLS disabled button: light dim on the fill, not a grey swap */
-.scr .f-btn[aria-disabled="true"]{opacity:.6;cursor:default}
-.scr .f-btn[aria-disabled="true"]:active{opacity:.6}
+/* DLS 2.0 Button · State=Disabled: Primary fill = Background/Disabled, label = Text&Icons/Default/Disabled (no opacity dim); Text type = disabled label only */
+.f-safety,.f-sotp,.f-sheet{--ssDisBg:#eaebed;--ssDisT:#0000004d}
+.ph.scr.dk.f-safety,.ph.scr.dk.f-sotp,.ph.scr.dk .f-sheet{--ssDisBg:#ffffff0d;--ssDisT:#ffffff4d}
+.f-safety .f-btn.p[aria-disabled="true"],.f-sotp .f-btn.p[aria-disabled="true"],.f-sheet .f-btn.p[aria-disabled="true"]{background:var(--ssDisBg);color:var(--ssDisT);cursor:default}
+.f-safety .f-btn[aria-disabled="true"]:active,.f-sotp .f-btn[aria-disabled="true"]:active,.f-sheet .f-btn[aria-disabled="true"]:active{opacity:1}
 a.f-btn{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
 
 /* sheets */
@@ -93,7 +95,7 @@ a.f-btn{display:flex;align-items:center;justify-content:center;text-decoration:n
 .ss-rs{display:flex;align-items:center;justify-content:space-between;margin:4px 24px 0}
 .ss-tm{font-size:12px;line-height:16px;color:var(--t3)}
 .ss-rb{height:48px;padding:0;border:0;background:none;font:500 14px/20px Rubik,sans-serif;letter-spacing:.02em;color:var(--btn);cursor:pointer}
-.ss-rb:disabled{opacity:.4;cursor:default}
+.ss-rb:disabled{color:var(--ssDisT);cursor:default}
 .ss-gw{margin:16px 24px 0}
 .ss-gw .f-btn{width:100%}
 /* DLS button loading: three-dot pulse in place of the label */
@@ -102,7 +104,8 @@ a.f-btn{display:flex;align-items:center;justify-content:center;text-decoration:n
 .ss-dots i:nth-child(2){animation-delay:.15s}
 .ss-dots i:nth-child(3){animation-delay:.3s}
 @keyframes ss-dot{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:none}}
-.scr .ss-go:has(.ss-dots){opacity:1}
+/* DLS Button · State=Loading keeps the Primary fill */
+.f-sotp .f-btn.p.ss-go:has(.ss-dots){background:var(--btn);color:var(--btnT)}
 
 /* desktop frame only: stand-in number pad (phones use their own keyboard) */
 .ss-kp{position:absolute;left:0;right:0;bottom:0;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 6px 28px;background:#d4d6dc;user-select:none;-webkit-user-select:none}
